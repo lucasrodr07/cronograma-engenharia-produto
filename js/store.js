@@ -1,6 +1,6 @@
 (function () {
-    const STORAGE_KEY = 'cep_base_v1';
-    const PREFS_KEY = 'cep_prefs_v1';
+    const STORAGE_KEY = 'cep_base_v2';
+    const PREFS_KEY = 'cep_prefs_v2';
 
     const FASES_APQP = [
         { id: 'f1', codigo: 'F1', nome: 'Fase 1 — Planejamento', aliases: ['fase 1', 'f1', 'planejamento', 'fase 1 - planejamento'] },
@@ -17,16 +17,36 @@
         'Ferramental',
         'Tryout',
         'Qualidade / PPAP',
-        'Compras / Fornecedores'
+        'Compras'
     ];
 
     const DEFAULT_COLORS = {
         info: '#2563eb',
-        suporte: '#9333ea',
+        suporte: '#0d9488',
         milestone: '#ea580c',
         bloqueada: '#fde047',
         futura: '#bfdbfe'
     };
+
+    // Estrutura organizacional completa (IDs, cargos, hierarquia, áreas e status)
+    function criarPessoasIniciais() {
+        return [
+            { id: 'p_evp', nome: 'Carlos Mendes', cargo: 'EVP', gestorId: null, isGestor: true, areasResp: 'Motherson Américas', ativo: true },
+            { id: 'p_dir', nome: 'Roberto Almeida', cargo: 'Diretor', gestorId: 'p_evp', isGestor: true, areasResp: 'Motherson América do Sul', ativo: true },
+            { id: 'p_dir_prod', nome: 'Ricardo Pereira', cargo: 'Diretor de Produto e Desenvolvimento', gestorId: 'p_dir', isGestor: true, areasResp: 'Engenharia de Produto', ativo: true },
+            { id: 'p_dir_ops', nome: 'Fernando Costa', cargo: 'Diretor de Operações', gestorId: 'p_dir', isGestor: true, areasResp: 'Plantas Motherson Brasil', ativo: true },
+            { id: 'p_ger_planta', nome: 'Marcelo Souza', cargo: 'Gerente da Planta', gestorId: 'p_dir_ops', isGestor: true, areasResp: 'Planta de Curitiba', ativo: true },
+            { id: 'p_ger_eng', nome: 'André Lima', cargo: 'Gerente de Engenharia e Qualidade', gestorId: 'p_ger_planta', isGestor: true, areasResp: 'Engenharia Industrial, Qualidade', ativo: true },
+            { id: 'p_coord_ind', nome: 'Juliana Silva', cargo: 'Coordenador de Engenharia Industrial', gestorId: 'p_ger_eng', isGestor: true, areasResp: 'Engenharia Industrial', ativo: true },
+            { id: 'p_ana_pl', nome: 'Thiago Santos', cargo: 'Analista Pleno', gestorId: 'p_coord_ind', isGestor: false, areasResp: 'Engenharia Industrial', ativo: true },
+            { id: 'p_forn_1', nome: 'VM Projetos', cargo: 'Fornecedor', gestorId: 'p_ana_pl', isGestor: false, areasResp: 'CO₂ Implementação', ativo: true },
+            { id: 'p_ger_prod', nome: 'Camila Ferreira', cargo: 'Gerente de Engenharia de Produto', gestorId: 'p_dir_prod', isGestor: true, areasResp: 'Engenharia de Produto', ativo: true },
+            { id: 'p_est_lucas', nome: 'Lucas Rodrigues', cargo: 'Estagiário de Engenharia de Produto', gestorId: 'p_ger_prod', isGestor: false, areasResp: 'Engenharia de Produto', ativo: true },
+            { id: 'p_ger_comp', nome: 'Patrícia Gomes', cargo: 'Gerente de Compras América do Sul', gestorId: 'p_dir', isGestor: true, areasResp: 'Compras', ativo: true },
+            { id: 'p_ana_comp', nome: 'Guilherme Belodi', cargo: 'Analista Sênior', gestorId: 'p_ger_comp', isGestor: false, areasResp: 'Compras', ativo: true },
+            { id: 'p_inativo', nome: 'João Legado', cargo: 'Consultor Externo', gestorId: 'p_dir_ops', isGestor: false, areasResp: 'Qualidade', ativo: false }
+        ];
+    }
 
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -37,6 +57,17 @@
             '"': '&quot;',
             "'": '&#39;'
         }[m]));
+    }
+
+    function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+        if (!name) return '?';
+        const parts = String(name).trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
     function normalizarTexto(s) {
@@ -72,62 +103,7 @@
         const baseRef = Dates.minISO(hoje, `${anoAtual}-12-05`);
         const d = (offset) => Dates.addDays(baseRef, offset);
 
-        const pessoas = [
-            {
-                id: 'P1',
-                nome: 'Marcos Tavares',
-                cargo: 'Gerente de Engenharia de Produto',
-                gestorId: null,
-                isGestor: true,
-                areasResp: 'Engenharia de Produto, APQP, Aprovação de Marcos',
-                ativo: true
-            },
-            {
-                id: 'P2',
-                nome: 'Patrícia Costa',
-                cargo: 'Coordenadora de Projetos',
-                gestorId: 'P1',
-                isGestor: true,
-                areasResp: 'Engenharia de Produto, Tryout, PPAP',
-                ativo: true
-            },
-            {
-                id: 'P3',
-                nome: 'Rafael Mendes',
-                cargo: 'Engenheiro de Produto Pleno',
-                gestorId: 'P2',
-                isGestor: false,
-                areasResp: 'Engenharia de Produto, CAD / Projeto 3D',
-                ativo: true
-            },
-            {
-                id: 'P4',
-                nome: 'Camila Rocha',
-                cargo: 'Engenheira de Ferramental',
-                gestorId: 'P2',
-                isGestor: false,
-                areasResp: 'Ferramental, Tryout',
-                ativo: true
-            },
-            {
-                id: 'P5',
-                nome: 'Bruno Ferreira',
-                cargo: 'Analista de Qualidade APQP',
-                gestorId: 'P1',
-                isGestor: false,
-                areasResp: 'Qualidade / PPAP, Tryout',
-                ativo: true
-            },
-            {
-                id: 'P6',
-                nome: 'Juliana Alves',
-                cargo: 'Compradora de Desenvolvimento',
-                gestorId: 'P1',
-                isGestor: false,
-                areasResp: 'Compras / Fornecedores',
-                ativo: true
-            }
-        ];
+        const pessoas = criarPessoasIniciais();
 
         const projetosAnos = {
             'PROJETO ALFA': [anoAtual, anoProx],
@@ -143,7 +119,7 @@
 
         const areas = {
             'PROJETO ALFA': ['Engenharia de Produto', 'Ferramental', 'Tryout', 'Qualidade / PPAP'],
-            'PROJETO BETA': ['Engenharia de Produto', 'Compras / Fornecedores', 'Tryout', 'Qualidade / PPAP'],
+            'PROJETO BETA': ['Engenharia de Produto', 'Compras', 'Tryout', 'Qualidade / PPAP'],
             'PROJETO GAMA': ['Engenharia de Produto', 'Ferramental', 'Tryout']
         };
 
@@ -153,15 +129,15 @@
                 projeto: 'PROJETO ALFA',
                 area: 'Engenharia de Produto',
                 faseApqp: 'f2',
-                inicio: d(-26),
+                inicio: d(-24),
                 fim: d(-10),
                 fimReal: d(-11),
                 progresso: 100,
                 status: 'informativo',
                 bloqueadaPor: '',
                 texto: 'Congelamento de dados 3D e DFMEA Revisão B',
-                responsavel: 'Rafael Mendes',
-                responsavelId: 'P3',
+                responsavel: 'Lucas Rodrigues',
+                responsavelId: 'p_est_lucas',
                 subtarefas: [
                     { texto: 'Revisão de tolerâncias críticas GD&T', feita: true, comentarios: [] },
                     { texto: 'Análise de interferência em montagem virtual', feita: true, comentarios: [] },
@@ -169,10 +145,10 @@
                 ],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Rafael Mendes', justificativa: 'Abertura da atividade no cronograma APQP', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Lucas Rodrigues', justificativa: 'Abertura da atividade no cronograma APQP', nivelEscalonamento: 0 }
                 ],
                 comentarios: [
-                    { autor: 'Rafael Mendes', texto: 'Pacote 3D liberado com 1 dia de antecedência para usinagem.', dataHora: Dates.formatNowBR() }
+                    { autor: 'Lucas Rodrigues', texto: 'Pacote 3D liberado com 1 dia de antecedência para usinagem.', dataHora: Dates.formatNowBR() }
                 ]
             },
             {
@@ -181,14 +157,14 @@
                 area: 'Ferramental',
                 faseApqp: 'f3',
                 inicio: d(-9),
-                fim: d(6),
+                fim: d(5),
                 fimReal: null,
                 progresso: 67,
                 status: 'informativo',
                 bloqueadaPor: 'T101',
                 texto: 'Construção do molde de injeção 2 cavidades',
-                responsavel: 'Camila Rocha',
-                responsavelId: 'P4',
+                responsavel: 'Camila Ferreira',
+                responsavelId: 'p_ger_prod',
                 subtarefas: [
                     { texto: 'Usinagem de machos e matrizes', feita: true, comentarios: [] },
                     { texto: 'Ajuste do sistema de refrigeração conformal', feita: true, comentarios: [] },
@@ -196,7 +172,7 @@
                 ],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Camila Rocha', justificativa: 'Lançamento da etapa de ferramental', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Camila Ferreira', justificativa: 'Lançamento da etapa de ferramental', nivelEscalonamento: 0 }
                 ],
                 comentarios: []
             },
@@ -205,15 +181,15 @@
                 projeto: 'PROJETO ALFA',
                 area: 'Tryout',
                 faseApqp: 'tryout',
-                inicio: d(7),
+                inicio: d(6),
                 fim: d(15),
                 fimReal: null,
                 progresso: 0,
                 status: 'suporte',
                 bloqueadaPor: 'T102',
                 texto: 'Tryout T0 / T1 em prensa 320T e ajuste de parâmetros',
-                responsavel: 'Camila Rocha, Rafael Mendes',
-                responsavelId: 'P4',
+                responsavel: 'Lucas Rodrigues, Camila Ferreira',
+                responsavelId: 'p_est_lucas',
                 subtarefas: [
                     { texto: 'Setup de máquina e validação de fechamento', feita: false, comentarios: [] },
                     { texto: 'Injeção de lote inicial (30 peças)', feita: false, comentarios: [] },
@@ -221,7 +197,7 @@
                 ],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Patrícia Costa', justificativa: 'Programação do primeiro tryout', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Camila Ferreira', justificativa: 'Programação do primeiro tryout', nivelEscalonamento: 0 }
                 ],
                 comentarios: []
             },
@@ -237,12 +213,12 @@
                 status: 'milestone',
                 bloqueadaPor: 'T103',
                 texto: 'Marco: Submissão PPAP Nível 3 e aprovação dimensional',
-                responsavel: 'Bruno Ferreira',
-                responsavelId: 'P5',
+                responsavel: 'André Lima',
+                responsavelId: 'p_ger_eng',
                 subtarefas: [],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Bruno Ferreira', justificativa: 'Marco contratual de entrega PPAP', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'André Lima', justificativa: 'Marco contratual de entrega PPAP', nivelEscalonamento: 0 }
                 ],
                 comentarios: []
             },
@@ -258,21 +234,21 @@
                 status: 'informativo',
                 bloqueadaPor: '',
                 texto: 'Especificação técnica de composto elastômero e requisitos',
-                responsavel: 'Rafael Mendes',
-                responsavelId: 'P3',
+                responsavel: 'Lucas Rodrigues',
+                responsavelId: 'p_est_lucas',
                 subtarefas: [],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Rafael Mendes', justificativa: 'Início Fase 1 APQP', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Lucas Rodrigues', justificativa: 'Início Fase 1 APQP', nivelEscalonamento: 0 }
                 ],
                 comentarios: [
-                    { autor: 'Rafael Mendes', texto: 'Concluído com 4 dias de atraso aguardando laudo de laboratório.', dataHora: Dates.formatNowBR() }
+                    { autor: 'Lucas Rodrigues', texto: 'Concluído com 4 dias de atraso aguardando laudo de laboratório.', dataHora: Dates.formatNowBR() }
                 ]
             },
             {
                 id: 'T202',
                 projeto: 'PROJETO BETA',
-                area: 'Compras / Fornecedores',
+                area: 'Compras',
                 faseApqp: 'f3',
                 inicio: d(-12),
                 fim: d(-2),
@@ -281,19 +257,19 @@
                 status: 'suporte',
                 bloqueadaPor: '',
                 texto: 'Homologação de matéria-prima e entrega de insertos metálicos',
-                responsavel: 'Patrícia Costa',
-                responsavelId: 'P2',
+                responsavel: 'Patrícia Gomes',
+                responsavelId: 'p_ger_comp',
                 subtarefas: [
                     { texto: 'Validação de certificado de composição', feita: true, comentarios: [] },
-                    { texto: 'Recebimento de lote piloto para tryout', feita: false, comentarios: [{ autor: 'Juliana Alves', texto: 'Fornecedor confirmou embarque expresso.', dataHora: Dates.formatNowBR() }] }
+                    { texto: 'Recebimento de lote piloto para tryout', feita: false, comentarios: [{ autor: 'Guilherme Belodi', texto: 'Fornecedor confirmou embarque expresso.', dataHora: Dates.formatNowBR() }] }
                 ],
                 nivelEscalonamento: 1,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Juliana Alves', justificativa: 'Lançamento da compra de lote piloto', nivelEscalonamento: 0 },
-                    { tipo: 'escalonamento', dataHora: Dates.formatNowBR(), autor: 'Juliana Alves', justificativa: 'Atraso no desembaraço aduaneiro dos insertos', novaData: Dates.formatBR(d(-2)), novoResponsavel: 'Patrícia Costa', nivelEscalonamento: 1 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Guilherme Belodi', justificativa: 'Lançamento da compra de lote piloto', nivelEscalonamento: 0 },
+                    { tipo: 'escalonamento', dataHora: Dates.formatNowBR(), autor: 'Guilherme Belodi', justificativa: 'Atraso no desembaraço aduaneiro dos insertos', novaData: Dates.formatBR(d(-2)), novoResponsavel: 'Patrícia Gomes', nivelEscalonamento: 1 }
                 ],
                 comentarios: [
-                    { autor: 'Patrícia Costa', texto: 'Acompanhamento diário com logística para liberar o Tryout T1.', dataHora: Dates.formatNowBR() }
+                    { autor: 'Patrícia Gomes', texto: 'Acompanhamento diário com fornecedor para liberar o Tryout T1.', dataHora: Dates.formatNowBR() }
                 ]
             },
             {
@@ -308,12 +284,12 @@
                 status: 'informativo',
                 bloqueadaPor: 'T202',
                 texto: 'Tryout T1 extrusão contínua e teste de estanqueidade',
-                responsavel: 'Camila Rocha, Bruno Ferreira',
-                responsavelId: 'P4',
+                responsavel: 'Juliana Silva, VM Projetos',
+                responsavelId: 'p_coord_ind',
                 subtarefas: [],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Camila Rocha', justificativa: 'Planejamento Tryout T1', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Juliana Silva', justificativa: 'Planejamento Tryout T1', nivelEscalonamento: 0 }
                 ],
                 comentarios: []
             },
@@ -322,19 +298,19 @@
                 projeto: 'PROJETO BETA',
                 area: 'Qualidade / PPAP',
                 faseApqp: 'f5',
-                inicio: d(24),
-                fim: d(24),
+                inicio: d(23),
+                fim: d(23),
                 fimReal: null,
                 progresso: 0,
                 status: 'milestone',
                 bloqueadaPor: 'T203',
                 texto: 'Marco: Liberação SOP — Run at Rate 300 pçs/turno',
-                responsavel: 'Marcos Tavares',
-                responsavelId: 'P1',
+                responsavel: 'Ricardo Pereira',
+                responsavelId: 'p_dir_prod',
                 subtarefas: [],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Marcos Tavares', justificativa: 'Marco de entrada em produção seriada', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Ricardo Pereira', justificativa: 'Marco de entrada em produção seriada', nivelEscalonamento: 0 }
                 ],
                 comentarios: []
             },
@@ -350,15 +326,15 @@
                 status: 'informativo',
                 bloqueadaPor: '',
                 texto: 'Simulação estrutural FEA e revisão de espessura de chapa',
-                responsavel: 'Rafael Mendes',
-                responsavelId: 'P3',
+                responsavel: 'Lucas Rodrigues',
+                responsavelId: 'p_est_lucas',
                 subtarefas: [
                     { texto: 'Malha de elementos finitos', feita: true, comentarios: [] },
                     { texto: 'Validação de esforço de vibração', feita: false, comentarios: [] }
                 ],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Rafael Mendes', justificativa: 'Criação da atividade', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Lucas Rodrigues', justificativa: 'Criação da atividade', nivelEscalonamento: 0 }
                 ],
                 comentarios: []
             },
@@ -374,12 +350,12 @@
                 status: 'informativo',
                 bloqueadaPor: 'T301',
                 texto: 'Tryout T2 estamparia progressiva e relatório CMM',
-                responsavel: 'Camila Rocha',
-                responsavelId: 'P4',
+                responsavel: 'Thiago Santos',
+                responsavelId: 'p_ana_pl',
                 subtarefas: [],
                 nivelEscalonamento: 0,
                 workflowLog: [
-                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Camila Rocha', justificativa: 'Planejamento Tryout T2', nivelEscalonamento: 0 }
+                    { tipo: 'criacao', dataHora: Dates.formatNowBR(), autor: 'Thiago Santos', justificativa: 'Planejamento Tryout T2', nivelEscalonamento: 0 }
                 ],
                 comentarios: []
             }
@@ -421,7 +397,7 @@
                         cores: { ...DEFAULT_COLORS, ...(parsed.settings.cores || {}) }
                     };
                     state.tarefas = parsed.tarefas || [];
-                    state.pessoas = Array.isArray(parsed.pessoas) ? parsed.pessoas : [];
+                    state.pessoas = Array.isArray(parsed.pessoas) ? parsed.pessoas : criarPessoasIniciais();
                     garantirIntegridade(false);
                     return;
                 }
@@ -466,6 +442,16 @@
         const areasMap = state.settings.areas;
         if (!state.settings.projetosMeta) state.settings.projetosMeta = {};
 
+        state.pessoas.forEach((p, idx) => {
+            if (!p.id) p.id = `p_${Date.now()}_${idx}`;
+            p.nome = String(p.nome || '').trim();
+            p.cargo = String(p.cargo || '').trim();
+            p.gestorId = p.gestorId || null;
+            p.isGestor = Boolean(p.isGestor);
+            p.areasResp = String(p.areasResp || '').trim();
+            p.ativo = p.ativo !== false;
+        });
+
         state.tarefas.forEach(t => {
             if (!t.id) t.id = 'T' + Date.now() + Math.floor(Math.random() * 1000);
             if (!t.projeto) t.projeto = 'SEM PROJETO';
@@ -486,7 +472,7 @@
             }
             if (t.area && !areasMap[t.projeto].includes(t.area)) {
                 areasMap[t.projeto].push(t.area);
-                areasMap[t.projeto].sort();
+                areasMap[t.projeto].sort((a, b) => a.localeCompare(b, 'pt-BR'));
             }
 
             t.progresso = Math.max(0, Math.min(100, Number(t.progresso) || 0));
@@ -523,12 +509,31 @@
         return next;
     }
 
-    function isAtrasada(t) {
+    function getTaskStatus(t) {
         const hoje = Dates.todayISO();
-        if (t.fimReal && (t.progresso || 0) === 100) {
-            return t.fimReal > t.fim;
-        }
-        return t.fim < hoje && (t.progresso || 0) < 100;
+        const isDone = (t.progresso || 0) >= 100;
+        const isCompletedLate = Boolean(isDone && t.fimReal && t.fimReal > t.fim);
+        const isOverdue = Boolean(!isDone && t.fim < hoje);
+        const isDelayed = isOverdue || isCompletedLate;
+        const delayDays = isOverdue ? Math.max(1, Dates.diffDays(hoje, t.fim)) : (isCompletedLate ? Math.max(1, Dates.diffDays(t.fimReal, t.fim)) : 0);
+        const isBlocked = isBloqueada(t);
+        const isFuture = isFutura(t);
+        const nivelEsc = Number(t.nivelEscalonamento) || 0;
+        return {
+            isDone,
+            isCompletedLate,
+            isOverdue,
+            isDelayed,
+            delayDays,
+            isBlocked,
+            isFuture,
+            isEscalated: nivelEsc > 0,
+            nivelEsc
+        };
+    }
+
+    function isAtrasada(t) {
+        return getTaskStatus(t).isDelayed;
     }
 
     function isBloqueada(t) {
@@ -540,6 +545,34 @@
     function isFutura(t) {
         if (isBloqueada(t)) return false;
         return t.inicio > Dates.todayISO() && (t.progresso || 0) === 0;
+    }
+
+    function getLinkedTasksForPerson(person) {
+        if (!person) return [];
+        const pNorm = normalizarTexto(person.nome);
+        return state.tarefas.filter(t => {
+            if (t.responsavelId && t.responsavelId === person.id) return true;
+            if (t.responsavel) {
+                const list = t.responsavel.split(',').map(s => normalizarTexto(s));
+                if (list.includes(pNorm)) return true;
+            }
+            return false;
+        });
+    }
+
+    function getAllDescendantIds(rootId) {
+        const descendants = new Set();
+        const queue = [rootId];
+        while (queue.length > 0) {
+            const cur = queue.shift();
+            state.pessoas.forEach(p => {
+                if (p.gestorId === cur && !descendants.has(p.id)) {
+                    descendants.add(p.id);
+                    queue.push(p.id);
+                }
+            });
+        }
+        return descendants;
     }
 
     function getProjetosDoAno(ano) {
@@ -571,6 +604,14 @@
         garantirIntegridade(true);
     }
 
+    function zerarOperacionalPreservandoPessoas() {
+        state.settings.projetosAnos = {};
+        state.settings.projetosMeta = {};
+        state.settings.areas = {};
+        state.tarefas = [];
+        salvar();
+    }
+
     function limparTudo() {
         state.settings = {
             projetosAnos: {},
@@ -591,7 +632,9 @@
             cores: { ...DEFAULT_COLORS, ...(novaBase.settings?.cores || state.settings.cores || {}) }
         };
         state.tarefas = Array.isArray(novaBase.tarefas) ? novaBase.tarefas : [];
-        state.pessoas = Array.isArray(novaBase.pessoas) ? novaBase.pessoas : [];
+        if (Array.isArray(novaBase.pessoas) && novaBase.pessoas.length > 0) {
+            state.pessoas = novaBase.pessoas;
+        }
         garantirIntegridade(true);
     }
 
@@ -608,7 +651,7 @@
         if (novaBase.settings?.areas) {
             for (const [p, setores] of Object.entries(novaBase.settings.areas)) {
                 const atuais = state.settings.areas[p] || [];
-                state.settings.areas[p] = Array.from(new Set([...atuais, ...setores])).sort();
+                state.settings.areas[p] = Array.from(new Set([...atuais, ...setores])).sort((a, b) => a.localeCompare(b, 'pt-BR'));
             }
         }
         if (Array.isArray(novaBase.pessoas)) {
@@ -633,7 +676,10 @@
         SETORES_PADRAO_APQP,
         DEFAULT_COLORS,
         state,
+        criarPessoasIniciais,
         escapeHtml,
+        escapeAttr,
+        getInitials,
         normalizarTexto,
         normalizarFaseApqp,
         getFaseMeta,
@@ -642,12 +688,16 @@
         garantirIntegridade,
         getPrefs,
         savePrefs,
+        getTaskStatus,
         isAtrasada,
         isBloqueada,
         isFutura,
+        getLinkedTasksForPerson,
+        getAllDescendantIds,
         getProjetosDoAno,
         getAnosDisponiveis,
         restaurarExemplos,
+        zerarOperacionalPreservandoPessoas,
         limparTudo,
         substituirBase,
         mesclarBase

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cronograma Engenharia de Produto | Motherson</title>
-    <meta name="description" content="Ferramenta de cronograma para Engenharia de Produto com fases APQP, tryout, Gantt interativo, controle de atrasos, dependências e importação/exportação em Excel.">
+    <meta name="description" content="Ferramenta de cronograma para Engenharia de Produto com fases APQP, tryout, Gantt interativo, organograma corporativo, controle de atrasos e importação/exportação em Excel.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23DA2128'/%3E%3Crect x='6' y='17' width='5' height='9' rx='1.5' fill='%23ffffff'/%3E%3Crect x='13.5' y='11' width='5' height='15' rx='1.5' fill='%23ffffff'/%3E%3Crect x='21' y='6' width='5' height='20' rx='1.5' fill='%23ffffff'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,14 +15,14 @@
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
     <div id="custom-tooltip" role="tooltip"></div>
 
-    <!-- Menu de contexto do Gantt -->
+    <!-- Menu de contexto do Gantt / Kanban -->
     <div id="context-menu" class="context-menu" role="menu">
         <button type="button" class="cm-item" onclick="App.cmAcao(event, 'concluir')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#10b981" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
             <span>Concluir (100%)</span>
         </button>
         <button type="button" class="cm-item" onclick="App.cmAcao(event, 'suporte')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#9333ea" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0d9488" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
             <span>Marcar Atenção</span>
         </button>
         <button type="button" class="cm-item" onclick="App.cmAcao(event, 'informativo')">
@@ -62,7 +62,7 @@
                             </span>
                             <label class="user-profile-section" for="autor-atual">
                                 <span>Usuário:</span>
-                                <input type="text" id="autor-atual" value="Rafael Mendes" class="autor-input" title="Nome registrado nos comentários e histórico de workflow">
+                                <input type="text" id="autor-atual" value="Lucas Rodrigues" class="autor-input" title="Nome registrado nos comentários e histórico de workflow">
                             </label>
                         </div>
                     </div>
@@ -125,20 +125,29 @@
                 <div class="toolbar-left">
                     <div class="view-switcher" role="tablist" aria-label="Modo de visualização">
                         <button type="button" class="view-tab active" data-view="gantt" role="tab" aria-selected="true" onclick="App.trocarVisao('gantt')">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="11" height="4" rx="1"/><rect x="8" y="10" width="13" height="4" rx="1"/><rect x="5" y="16" width="10" height="4" rx="1"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="11" height="4" rx="1"/><rect x="8" y="10" width="13" height="4" rx="1"/><rect x="5" y="16" width="10" height="4" rx="1"/></svg>
                             <span>Gantt</span>
                         </button>
                         <button type="button" class="view-tab" data-view="lista" role="tab" aria-selected="false" onclick="App.trocarVisao('lista')">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                             <span>Lista</span>
                         </button>
                         <button type="button" class="view-tab" data-view="projetos" role="tab" aria-selected="false" onclick="App.trocarVisao('projetos')">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                             <span>Projetos</span>
+                        </button>
+                        <button type="button" class="view-tab" data-view="organograma" role="tab" aria-selected="false" onclick="App.trocarVisao('organograma')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/></svg>
+                            <span>Organograma</span>
+                        </button>
+                        <button type="button" class="view-tab" data-view="pessoas" role="tab" aria-selected="false" onclick="App.trocarVisao('pessoas')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span>Pessoas</span>
+                            <span id="nav-badge-pessoas" class="tab-count mono">0</span>
                         </button>
                     </div>
 
-                    <div class="quick-pills">
+                    <div class="quick-pills" id="quick-pills-wrap">
                         <button type="button" class="btn-quick" id="btn-quick-atrasadas" onclick="App.toggleFiltroRapido('atrasadas')">
                             <span class="pill-dot red"></span> Atrasadas
                         </button>
@@ -153,17 +162,22 @@
 
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-ghost mobile-filter-toggle" id="btn-mobile-filtros" onclick="App.toggleFiltrosMobile()">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                         <span>Filtros</span>
                         <span id="badge-filtros-ativos" class="filter-count-badge" hidden>0</span>
+                    </button>
+
+                    <button type="button" class="btn btn-ghost cmd-trigger-btn" onclick="App.openCommandPalette()" title="Busca rápida e atalhos (Ctrl+K)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <kbd>Ctrl K</kbd>
                     </button>
 
                     <!-- Menu Exportar / Importar Excel -->
                     <div class="dropdown-wrap" id="export-dropdown-wrap">
                         <button type="button" class="btn btn-excel" id="btn-menu-excel" onclick="App.toggleDropdown('menu-excel')" aria-haspopup="true" aria-expanded="false">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
                             <span>Excel &amp; Exportar</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                         </button>
                         <div class="dropdown-menu" id="menu-excel" role="menu">
                             <div class="dropdown-section-label">Planilha Excel (.xlsx)</div>
@@ -171,7 +185,7 @@
                                 <span class="di-icon green">↓</span>
                                 <div>
                                     <strong>Exportar Backup Excel (.xlsx)</strong>
-                                    <small>Todas as abas: Atividades, Projetos, Pessoas e Resumo</small>
+                                    <small>Abas: Atividades, Projetos, Pessoas e Resumo</small>
                                 </div>
                             </button>
                             <button type="button" class="dropdown-item" onclick="App.fecharDropdowns(); ExcelIO.abrirModalImportacao()">
@@ -223,13 +237,8 @@
                         </div>
                     </div>
 
-                    <button type="button" class="btn btn-secondary" onclick="Modals.abrirModalPessoas()" title="Cadastro de Colaboradores e Hierarquia">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span>Pessoas</span>
-                    </button>
-
                     <button type="button" class="btn btn-secondary" onclick="Modals.abrirModalConfig()" title="Projetos, Setores e Cores">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                         <span>Setup</span>
                     </button>
 
@@ -242,13 +251,13 @@
                     </button>
 
                     <button type="button" class="btn btn-primary" onclick="Modals.abrirModalAcao(null)">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         <span>Nova Atividade</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Barra de Filtros -->
+            <!-- Barra de Filtros Globais (Gantt / Lista / Projetos) -->
             <div class="filters-drawer" id="filters-drawer">
                 <div class="filtros-grid">
                     <div class="search-field">
@@ -262,6 +271,7 @@
                         <option value="diario">Zoom Diário</option>
                         <option value="semanal" selected>Zoom Semanal</option>
                         <option value="mensal">Zoom Mensal</option>
+                        <option value="trimestral">Zoom Trimestral</option>
                     </select>
 
                     <select id="filtro-proj-view" onchange="App.onFiltroProjetoChange()" aria-label="Filtrar por projeto"></select>
@@ -308,7 +318,9 @@
                         </span>
                     </div>
                     <div class="legend-right">
-                        <label class="toggle-dep-wrap" title="Mostrar linhas de dependência no Gantt">
+                        <button type="button" class="btn-mini gantt-only-ctrl" onclick="Gantt.expandirRecolherTodos(true)">Expandir</button>
+                        <button type="button" class="btn-mini gantt-only-ctrl" onclick="Gantt.expandirRecolherTodos(false)">Recolher</button>
+                        <label class="toggle-dep-wrap gantt-only-ctrl" title="Mostrar linhas de dependência no Gantt">
                             <input type="checkbox" id="toggle-dependencias" checked onchange="App.renderizarVisaoAtual()">
                             <span>Dependências</span>
                         </label>
@@ -320,19 +332,79 @@
 
         <!-- Área Principal -->
         <main id="workspace-main">
+            <!-- 1. GANTT -->
             <section id="view-gantt" class="workspace-panel active" aria-label="Cronograma Gantt">
                 <div id="gantt-container" class="gantt-container"></div>
                 <div class="gantt-footer-hint">
-                    <span>Dica: arraste a área do cronograma para rolar • clique em uma célula vazia para criar atividade • botão direito na barra para ações rápidas</span>
+                    <span>Arraste o cronograma para rolar • clique no nome do projeto para recolher/expandir • clique em uma célula vazia para criar atividade • botão direito na barra para menu rápido</span>
                 </div>
             </section>
 
-            <section id="view-lista" class="workspace-panel" aria-label="Lista de Atividades" hidden>
+            <!-- 2. LISTA & QUADRO KANBAN -->
+            <section id="view-lista" class="workspace-panel" aria-label="Lista e Quadro Kanban" hidden>
                 <div id="lista-container" class="lista-container"></div>
             </section>
 
+            <!-- 3. PORTFÓLIO DE PROJETOS, RADAR & CARGA -->
             <section id="view-projetos" class="workspace-panel" aria-label="Resumo por Projeto" hidden>
                 <div id="projetos-container" class="projetos-container"></div>
+            </section>
+
+            <!-- 4. ORGANOGRAMA INTERATIVO -->
+            <section id="view-organograma" class="workspace-panel" aria-label="Organograma Hierárquico Interativo" hidden>
+                <div class="org-toolbar-card">
+                    <div class="org-toolbar-left">
+                        <div class="org-search-wrap">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="org-search-input" placeholder="Localizar colaborador, cargo ou área..." oninput="Org.handleSearch(this.value)" autocomplete="off">
+                            <div id="org-search-results" class="org-search-dropdown" style="display:none;"></div>
+                        </div>
+                        <div class="view-switcher compact-switcher" role="group" aria-label="Orientação da árvore">
+                            <button type="button" class="view-tab active" id="org-orient-vertical" onclick="Org.setOrientation('vertical')">Vertical</button>
+                            <button type="button" class="view-tab" id="org-orient-horizontal" onclick="Org.setOrientation('horizontal')">Horizontal</button>
+                        </div>
+                        <label class="toggle-dep-wrap">
+                            <input type="checkbox" id="org-show-inactive" onchange="Org.toggleShowInactive(this.checked)">
+                            <span>Exibir inativos</span>
+                        </label>
+                    </div>
+                    <div class="org-toolbar-right">
+                        <div class="zoom-step-group">
+                            <button type="button" class="btn-mini" onclick="Org.zoomBy(0.85)" title="Reduzir zoom">−</button>
+                            <span id="org-zoom-label" class="mono zoom-tag">100%</span>
+                            <button type="button" class="btn-mini" onclick="Org.zoomBy(1.18)" title="Ampliar zoom">+</button>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="Org.fitToScreen()">Ajustar à Tela</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="Org.expandAll(true)">Expandir</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="Org.expandAll(false)">Recolher</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="Modals.abrirModalPessoa(null)">+ Colaborador</button>
+                    </div>
+                </div>
+
+                <div id="org-chain-banner" class="org-chain-banner" style="display:none;"></div>
+
+                <div class="org-workspace">
+                    <div id="org-stage" class="org-stage" tabindex="0" aria-label="Mapa interativo do organograma">
+                        <div id="org-viewport" class="org-viewport">
+                            <svg id="org-svg-layer" class="org-svg-layer"></svg>
+                            <div id="org-nodes-layer" class="org-nodes-layer"></div>
+                        </div>
+                        <div class="org-stage-hud">
+                            <span id="org-stats-pill">0 colaboradores</span>
+                            <span class="dot-sep">•</span>
+                            <span>Arraste para mover • Scroll para zoom • Clique no cartão para detalhes e cadeia</span>
+                        </div>
+                    </div>
+
+                    <aside id="org-drawer" class="org-drawer" aria-label="Detalhes do colaborador">
+                        <div id="org-drawer-content" class="org-drawer-inner"></div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- 5. DIRETÓRIO DE PESSOAS -->
+            <section id="view-pessoas" class="workspace-panel" aria-label="Diretório de Colaboradores" hidden>
+                <div id="pessoas-container" class="pessoas-container"></div>
             </section>
         </main>
     </div>
@@ -409,7 +481,7 @@
 
                     <div class="form-group">
                         <label for="i-responsavel">Responsável(is)</label>
-                        <input type="text" id="i-responsavel" placeholder="Selecione abaixo ou digite nomes separados por vírgula..." onkeyup="Modals.renderRespTags()" autocomplete="off">
+                        <input type="text" id="i-responsavel" placeholder="Selecione abaixo ou digite nomes separados por vírgula..." oninput="Modals.renderRespTags()" autocomplete="off">
                         <div id="resp-sugestoes" class="resp-tags-container"></div>
                     </div>
 
@@ -449,6 +521,66 @@
                 <div class="right-btns">
                     <button type="button" class="btn btn-secondary" onclick="Modals.fecharModais()">Cancelar (Esc)</button>
                     <button type="button" class="btn btn-success" id="btn-salvar-acao" onclick="Modals.salvarTarefa()">Salvar Atividade</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Colaborador (exata estrutura e campos) -->
+    <div id="modal-pessoa" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="form-pessoa-titulo">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h2 id="form-pessoa-titulo">Cadastrar Colaborador</h2>
+                <button type="button" class="modal-close" onclick="Modals.fecharModais()" aria-label="Fechar">&times;</button>
+            </div>
+            <input type="hidden" id="pessoa-edit-id">
+            <div id="pessoa-id-preserve-note" class="info-banner" style="display:none;"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pessoa-nome-input">Nome Completo <span class="req">*</span></label>
+                    <input type="text" id="pessoa-nome-input" placeholder="Digite o nome completo..." oninput="Modals.validatePessoaField()">
+                    <div class="field-error" id="err-pessoa-nome"></div>
+                </div>
+                <div class="form-group">
+                    <label for="pessoa-cargo-input">Cargo / Função</label>
+                    <input type="text" id="pessoa-cargo-input" placeholder="Ex: Gerente de Engenharia de Produto, Analista...">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pessoa-gestor-select">Gestor Imediato (Responde para)</label>
+                    <select id="pessoa-gestor-select"></select>
+                </div>
+                <div class="form-group">
+                    <label for="pessoa-isgestor-select">Desempenha Função de Gestor?</label>
+                    <select id="pessoa-isgestor-select">
+                        <option value="false">Não</option>
+                        <option value="true">Sim (Gestor de áreas ou equipe)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pessoa-areas-input">Áreas sob Responsabilidade (separadas por vírgula)</label>
+                    <input type="text" id="pessoa-areas-input" placeholder="Ex: Engenharia de Produto, Qualidade...">
+                </div>
+                <div class="form-group form-group-status">
+                    <label for="pessoa-ativo-select">Status Operacional</label>
+                    <select id="pessoa-ativo-select">
+                        <option value="true">Ativo (Em operação)</option>
+                        <option value="false">Inativo (Legado Histórico)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger-outline" id="btn-excluir-pessoa" style="display:none;" onclick="Modals.removerPessoaAtual()">Excluir</button>
+                <div class="right-btns">
+                    <button type="button" class="btn btn-secondary" onclick="Modals.fecharModais()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btn-salvar-pessoa" onclick="Modals.salvarPessoa()">Salvar Colaborador</button>
                 </div>
             </div>
         </div>
@@ -520,81 +652,20 @@
             </div>
 
             <div class="config-section" style="margin-top:16px;">
-                <h4>Base Local e Backup</h4>
+                <h4>Gerenciamento de Dados Locais &amp; Backup</h4>
+                <p class="helper-note" style="margin:0 0 10px;">Reinicie projetos e atividades preservando 100% da estrutura organizacional, ou gerencie backups via Excel.</p>
                 <div class="btn-row">
                     <button type="button" class="btn btn-excel" onclick="ExcelIO.exportarExcel()">Exportar Excel (.xlsx)</button>
                     <button type="button" class="btn btn-secondary" onclick="Modals.fecharModais(); ExcelIO.abrirModalImportacao()">Importar Excel (.xlsx)</button>
+                    <button type="button" class="btn btn-warning" onclick="Modals.zerarOperacionalMantendoPessoas()">Zerar Projetos/Atividades (Manter Pessoas)</button>
                     <button type="button" class="btn btn-secondary" onclick="Modals.restaurarDadosExemplo()">Restaurar Exemplos</button>
-                    <button type="button" class="btn btn-danger-outline" onclick="Modals.limparBaseCompleta()">Limpar Base</button>
+                    <button type="button" class="btn btn-danger-outline" onclick="Modals.limparBaseCompleta()">Limpar Tudo</button>
                 </div>
             </div>
 
             <div class="modal-actions footer-right">
                 <button type="button" class="btn btn-secondary" onclick="Modals.fecharModais()">Fechar (Esc)</button>
             </div>
-        </div>
-    </div>
-
-    <!-- Modal de Pessoas (Estrutura Organizacional) -->
-    <div id="modal-pessoas" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pessoas-title">
-        <div class="modal-content modal-md">
-            <div class="modal-header">
-                <h2 id="pessoas-title">Equipe e Hierarquia de Escalonamento</h2>
-                <button type="button" class="modal-close" onclick="Modals.fecharModais()" aria-label="Fechar modal">&times;</button>
-            </div>
-
-            <div class="pessoas-form-card">
-                <h4 id="form-pessoa-titulo">Cadastrar Colaborador</h4>
-                <input type="hidden" id="pessoa-edit-id">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pessoa-nome-input">Nome Completo</label>
-                        <input type="text" id="pessoa-nome-input" placeholder="Ex: Rafael Mendes">
-                    </div>
-                    <div class="form-group">
-                        <label for="pessoa-cargo-input">Cargo</label>
-                        <input type="text" id="pessoa-cargo-input" placeholder="Ex: Engenheiro de Produto Pleno">
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pessoa-gestor-select">Responde para (Gestor Imediato)</label>
-                        <select id="pessoa-gestor-select">
-                            <option value="">Nenhum (Líder Máximo)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="pessoa-isgestor-select">Função de Gestor?</label>
-                        <select id="pessoa-isgestor-select">
-                            <option value="false">Não</option>
-                            <option value="true">Sim</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pessoa-areas-input">Áreas de Atuação (separadas por vírgula)</label>
-                        <input type="text" id="pessoa-areas-input" placeholder="Ex: Engenharia de Produto, Tryout, PPAP">
-                    </div>
-                    <div class="form-group form-group-status">
-                        <label for="pessoa-ativo-select">Status</label>
-                        <select id="pessoa-ativo-select">
-                            <option value="true">Ativo</option>
-                            <option value="false">Inativo (Histórico)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="btn-row">
-                    <button type="button" class="btn btn-success" id="btn-salvar-pessoa" onclick="Modals.salvarPessoa()">Salvar Colaborador</button>
-                    <button type="button" class="btn btn-secondary" id="btn-cancelar-edicao-pessoa" style="display:none;" onclick="Modals.cancelarEdicaoPessoa()">Cancelar Edição</button>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <input type="text" id="busca-pessoas-modal" placeholder="Filtrar colaboradores por nome, cargo ou área..." oninput="Modals.renderizarListaPessoasModal()">
-            </div>
-            <div class="lista-itens lista-pessoas-wrap" id="lista-pessoas-modal"></div>
-            <p class="helper-note">Colaboradores inativos deixam de aparecer nas sugestões de novas atividades, preservando o histórico das tarefas já cadastradas.</p>
         </div>
     </div>
 
@@ -646,11 +717,24 @@
         </div>
     </div>
 
+    <!-- Modal Paleta de Comandos (Ctrl+K) -->
+    <div id="modal-command-palette" class="modal-overlay cmd-overlay" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+        <div class="cmd-palette-box">
+            <div class="cmd-input-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="cmd-palette-input" placeholder="Buscar atividade, colaborador ou comando..." oninput="App.renderCommandPaletteResults(this.value)" onkeydown="App.handleCommandPaletteKey(event)" autocomplete="off">
+                <kbd>ESC</kbd>
+            </div>
+            <div id="cmd-palette-results" class="cmd-results-list"></div>
+        </div>
+    </div>
+
     <script src="vendor/xlsx.full.min.js"></script>
     <script src="js/dates.js"></script>
     <script src="js/store.js"></script>
     <script src="js/gantt.js"></script>
     <script src="js/views.js"></script>
+    <script src="js/org.js"></script>
     <script src="js/modals.js"></script>
     <script src="js/excel.js"></script>
     <script src="js/app.js"></script>

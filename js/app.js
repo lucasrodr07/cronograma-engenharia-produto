@@ -2,6 +2,8 @@
     const iconSun = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
     const iconMoon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
+    const ALL_VIEWS = ['gantt', 'lista', 'projetos', 'organograma', 'pessoas'];
+
     let visaoAtual = 'gantt';
     let statusAtivos = { informativo: true, suporte: true, milestone: true, operacional: true };
     let filtroAtrasadas = false;
@@ -10,6 +12,9 @@
     let currentContextId = null;
     let buscaTimer = null;
     let tarefasFiltradasCache = [];
+
+    let cmdPaletteIndex = 0;
+    let currentCmdResults = [];
 
     function showToast(message, type = 'error') {
         const container = document.getElementById('toast-container');
@@ -25,7 +30,7 @@
 
     function getAutorAtual() {
         const inp = document.getElementById('autor-atual');
-        return inp && inp.value.trim() ? inp.value.trim() : 'Equipe Engenharia';
+        return inp && inp.value.trim() ? inp.value.trim() : 'Lucas Rodrigues';
     }
 
     function aplicarCoresCustomizadas(c) {
@@ -92,31 +97,36 @@
         renderizarTudo();
     }
 
+    function updatePeopleBadge() {
+        const el = document.getElementById('nav-badge-pessoas');
+        if (el) {
+            const ativos = Store.state.pessoas.filter(p => p.ativo).length;
+            el.textContent = String(ativos);
+        }
+    }
+
     function popularFiltros() {
         const ano = parseInt(document.getElementById('filtro-ano-view').value, 10) || new Date().getFullYear();
         const projsDoAno = Store.getProjetosDoAno(ano);
         const prefs = Store.getPrefs();
         const esc = Store.escapeHtml;
+        const escA = Store.escapeAttr;
 
-        // Projetos
         const selProj = document.getElementById('filtro-proj-view');
         const prevProj = selProj.value || prefs.filtroProj || 'ALL';
-        selProj.innerHTML = '<option value="ALL">Todos os projetos</option>' +
-            projsDoAno.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+        selProj.innerHTML = '<option value="ALL">Todos Projetos</option>' +
+            projsDoAno.map(p => `<option value="${escA(p)}">${esc(p)}</option>`).join('');
         selProj.value = (prevProj !== 'ALL' && projsDoAno.includes(prevProj)) ? prevProj : 'ALL';
         selProj.classList.toggle('filtro-ativo', selProj.value !== 'ALL');
 
-        // Setores
         atualizarFiltroAreas(projsDoAno);
 
-        // Fases APQP
         const selFase = document.getElementById('filtro-fase-view');
         const prevFase = selFase.value || prefs.filtroFase || 'ALL';
-        Modals.popularSelectFases(selFase, 'Todas as fases APQP');
+        Modals.popularSelectFases(selFase, 'Fases APQP');
         selFase.value = [...selFase.options].some(o => o.value === prevFase) ? prevFase : 'ALL';
         selFase.classList.toggle('filtro-ativo', selFase.value !== 'ALL');
 
-        // Responsáveis
         const selResp = document.getElementById('filtro-resp-view');
         const prevResp = selResp.value || prefs.filtroResp || 'ALL';
         const resps = new Set();
@@ -126,10 +136,12 @@
                 t.responsavel.split(',').forEach(r => { if (r.trim()) resps.add(r.trim()); });
             }
         });
-        selResp.innerHTML = '<option value="ALL">Todos os responsáveis</option>' +
-            Array.from(resps).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+        selResp.innerHTML = '<option value="ALL">Responsáveis</option>' +
+            Array.from(resps).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(r => `<option value="${escA(r)}">${esc(r)}</option>`).join('');
         selResp.value = (prevResp !== 'ALL' && resps.has(prevResp)) ? prevResp : 'ALL';
         selResp.classList.toggle('filtro-ativo', selResp.value !== 'ALL');
+
+        updatePeopleBadge();
     }
 
     function atualizarFiltroAreas(projsDoAno) {
@@ -147,8 +159,9 @@
         }
 
         const esc = Store.escapeHtml;
-        selArea.innerHTML = '<option value="ALL">Todos os setores</option>' +
-            Array.from(setAreas).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+        const escA = Store.escapeAttr;
+        selArea.innerHTML = '<option value="ALL">Todos Setores</option>' +
+            Array.from(setAreas).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(a => `<option value="${escA(a)}">${esc(a)}</option>`).join('');
         selArea.value = (prevArea !== 'ALL' && setAreas.has(prevArea)) ? prevArea : 'ALL';
         selArea.classList.toggle('filtro-ativo', selArea.value !== 'ALL');
     }
@@ -198,6 +211,10 @@
             filtroMarcos = !filtroMarcos;
             document.getElementById('btn-quick-marcos')?.classList.toggle('active', filtroMarcos);
         }
+        if (visaoAtual === 'organograma' || visaoAtual === 'pessoas') {
+            trocarVisao('gantt');
+            return;
+        }
         renderizarVisaoAtual();
     }
 
@@ -205,6 +222,9 @@
         const selFase = document.getElementById('filtro-fase-view');
         if (!selFase) return;
         selFase.value = selFase.value === 'tryout' ? 'ALL' : 'tryout';
+        if (visaoAtual === 'organograma' || visaoAtual === 'pessoas') {
+            trocarVisao('gantt');
+        }
         salvarFiltrosEAtualizar();
     }
 
@@ -273,7 +293,7 @@
         const projsDoAno = Store.getProjetosDoAno(ano);
         const projsVisiveis = pF === 'ALL' ? projsDoAno : projsDoAno.filter(p => p === pF);
 
-        let filtradas = Store.state.tarefas.filter(t => {
+        const filtradas = Store.state.tarefas.filter(t => {
             const endMax = (t.fimReal && t.fimReal > t.fim) ? t.fimReal : t.fim;
             const noAno = !(endMax < startStr || t.inicio > endStr);
             if (!noAno) return false;
@@ -294,6 +314,7 @@
         tarefasFiltradasCache = filtradas;
         Views.atualizarKPIs(filtradas);
         atualizarIndicadorFiltrosAtivos();
+        updatePeopleBadge();
 
         const elHeader = document.getElementById('data-header');
         if (elHeader) elHeader.textContent = `Ano Base: ${ano}`;
@@ -308,27 +329,50 @@
         } else if (visaoAtual === 'lista') {
             Views.renderLista(filtradas, termoBusca);
         } else if (visaoAtual === 'projetos') {
-            Views.renderProjetos(ano, projsVisiveis);
+            Views.renderProjetos(ano, projsVisiveis, filtradas);
+        } else if (visaoAtual === 'organograma') {
+            Org.renderOrgChart();
+        } else if (visaoAtual === 'pessoas') {
+            Org.renderPeopleDirectory();
         }
     }
 
     function trocarVisao(novaVisao) {
+        if (!ALL_VIEWS.includes(novaVisao)) novaVisao = 'gantt';
         visaoAtual = novaVisao;
         Store.savePrefs({ visao: novaVisao });
 
-        document.querySelectorAll('.view-tab').forEach(btn => {
+        document.querySelectorAll('.view-switcher[role="tablist"] .view-tab').forEach(btn => {
             const ativo = btn.dataset.view === novaVisao;
             btn.classList.toggle('active', ativo);
             btn.setAttribute('aria-selected', String(ativo));
         });
 
-        ['gantt', 'lista', 'projetos'].forEach(v => {
+        ALL_VIEWS.forEach(v => {
             const sec = document.getElementById(`view-${v}`);
             if (sec) sec.hidden = v !== novaVisao;
         });
 
+        const usaFiltrosCronograma = ['gantt', 'lista', 'projetos'].includes(novaVisao);
+        const drawer = document.getElementById('filters-drawer');
+        if (drawer) drawer.style.display = usaFiltrosCronograma ? '' : 'none';
+
+        const quickWrap = document.getElementById('quick-pills-wrap');
+        if (quickWrap) quickWrap.style.display = usaFiltrosCronograma ? '' : 'none';
+
+        const btnMobFiltros = document.getElementById('btn-mobile-filtros');
+        if (btnMobFiltros) btnMobFiltros.style.display = usaFiltrosCronograma ? '' : 'none';
+
         const btnHoje = document.getElementById('btn-hoje');
         if (btnHoje) btnHoje.style.display = novaVisao === 'gantt' ? 'inline-flex' : 'none';
+
+        document.querySelectorAll('.gantt-only-ctrl').forEach(el => {
+            el.style.display = novaVisao === 'gantt' ? '' : 'none';
+        });
+
+        if (novaVisao === 'organograma') {
+            Org.resetFitOnNextRender();
+        }
 
         renderizarVisaoAtual();
     }
@@ -425,6 +469,105 @@
         }
     }
 
+    /* ========================================================= */
+    /* PALETA DE COMANDOS (Ctrl+K)                               */
+    /* ========================================================= */
+    function openCommandPalette() {
+        const inp = document.getElementById('cmd-palette-input');
+        if (inp) inp.value = '';
+        cmdPaletteIndex = 0;
+        renderCommandPaletteResults('');
+        document.getElementById('modal-command-palette').style.display = 'flex';
+        setTimeout(() => inp?.focus(), 40);
+    }
+
+    function getCommandPaletteItems(query) {
+        const q = Store.normalizarTexto(query);
+        const items = [
+            { group: 'Navegação', label: 'Cronograma Gantt', hint: '1', run: () => trocarVisao('gantt') },
+            { group: 'Navegação', label: 'Lista & Quadro Kanban', hint: '2', run: () => trocarVisao('lista') },
+            { group: 'Navegação', label: 'Portfólio de Projetos & Radar', hint: '3', run: () => trocarVisao('projetos') },
+            { group: 'Navegação', label: 'Organograma Interativo', hint: '4', run: () => trocarVisao('organograma') },
+            { group: 'Navegação', label: 'Diretório de Pessoas', hint: '5', run: () => trocarVisao('pessoas') },
+            { group: 'Ações', label: 'Nova Atividade no Cronograma', hint: '+ Atividade', run: () => Modals.abrirModalAcao(null) },
+            { group: 'Ações', label: 'Cadastrar Novo Colaborador', hint: '+ Pessoa', run: () => Modals.abrirModalPessoa(null) },
+            { group: 'Ações', label: 'Exportar Backup Excel (.xlsx)', hint: 'Excel', run: () => ExcelIO.exportarExcel() },
+            { group: 'Ações', label: 'Importar / Atualizar via Excel (.xlsx)', hint: 'Excel', run: () => ExcelIO.abrirModalImportacao() },
+            { group: 'Ações', label: 'Setup de Projetos e Setores', hint: 'Setup', run: () => Modals.abrirModalConfig() },
+            { group: 'Ações', label: 'Alternar Tema Claro / Escuro', hint: 'Tema', run: () => toggleTheme() }
+        ];
+
+        Store.state.pessoas.slice(0, 60).forEach(p => {
+            items.push({
+                group: 'Colaboradores',
+                label: p.nome,
+                hint: p.cargo || 'Colaborador',
+                extra: p.areasResp || '',
+                run: () => {
+                    trocarVisao('organograma');
+                    setTimeout(() => Org.focusNode(p.id), 40);
+                }
+            });
+        });
+
+        Store.state.tarefas.slice(0, 80).forEach(t => {
+            items.push({
+                group: 'Atividades',
+                label: t.texto,
+                hint: `${t.projeto} • ${t.progresso || 0}%`,
+                extra: `${t.area} ${t.responsavel || ''}`,
+                run: () => Modals.abrirModalAcao(t.id)
+            });
+        });
+
+        if (!q) return items.slice(0, 12);
+        return items.filter(it => Store.normalizarTexto(`${it.label} ${it.hint} ${it.extra || ''}`).includes(q)).slice(0, 14);
+    }
+
+    function renderCommandPaletteResults(query) {
+        const listEl = document.getElementById('cmd-palette-results');
+        if (!listEl) return;
+        currentCmdResults = getCommandPaletteItems(query);
+        if (cmdPaletteIndex >= currentCmdResults.length) cmdPaletteIndex = 0;
+
+        if (currentCmdResults.length === 0) {
+            listEl.innerHTML = '<div class="empty-state" style="padding:20px;">Nenhum comando, atividade ou colaborador encontrado.</div>';
+            return;
+        }
+
+        const esc = Store.escapeHtml;
+        listEl.innerHTML = currentCmdResults.map((it, idx) => `
+            <button type="button" class="cmd-item ${idx === cmdPaletteIndex ? 'active' : ''}" onclick="App.executeCommandPaletteItem(${idx})">
+                <span><strong>${esc(it.label)}</strong><small>${esc(it.group)}</small></span>
+                <span class="mono" style="font-size:11px; color:var(--ink-muted);">${esc(it.hint)}</span>
+            </button>`).join('');
+    }
+
+    function executeCommandPaletteItem(idx) {
+        const item = currentCmdResults[idx];
+        Modals.fecharModais();
+        if (item && typeof item.run === 'function') item.run();
+    }
+
+    function handleCommandPaletteKey(e) {
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (currentCmdResults.length > 0) {
+                cmdPaletteIndex = (cmdPaletteIndex + 1) % currentCmdResults.length;
+                renderCommandPaletteResults(e.target.value);
+            }
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (currentCmdResults.length > 0) {
+                cmdPaletteIndex = (cmdPaletteIndex - 1 + currentCmdResults.length) % currentCmdResults.length;
+                renderCommandPaletteResults(e.target.value);
+            }
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            executeCommandPaletteItem(cmdPaletteIndex);
+        }
+    }
+
     function bindGlobalEvents() {
         document.addEventListener('click', (e) => {
             const cm = document.getElementById('context-menu');
@@ -442,24 +585,35 @@
                 fecharDropdowns();
                 const cm = document.getElementById('context-menu');
                 if (cm) cm.style.display = 'none';
+                return;
             }
-            if (e.key === 'f' && (e.ctrlKey || e.metaKey)) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                const drawer = document.getElementById('filters-drawer');
-                if (drawer) drawer.classList.add('mobile-open');
-                document.getElementById('filtro-busca')?.focus();
+                openCommandPalette();
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+                e.preventDefault();
+                if (visaoAtual === 'organograma') {
+                    document.getElementById('org-search-input')?.focus();
+                } else if (visaoAtual === 'pessoas') {
+                    document.getElementById('dir-search-input')?.focus();
+                } else {
+                    const drawer = document.getElementById('filters-drawer');
+                    if (drawer) drawer.classList.add('mobile-open');
+                    document.getElementById('filtro-busca')?.focus();
+                }
+                return;
             }
             const emCampo = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
             if (!emCampo && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 if (e.key === 't' || e.key === 'T') {
                     if (visaoAtual === 'gantt') Gantt.irParaHoje(true);
-                } else if (e.key === '1') {
-                    trocarVisao('gantt');
-                } else if (e.key === '2') {
-                    trocarVisao('lista');
-                } else if (e.key === '3') {
-                    trocarVisao('projetos');
-                }
+                } else if (e.key === '1') trocarVisao('gantt');
+                else if (e.key === '2') trocarVisao('lista');
+                else if (e.key === '3') trocarVisao('projetos');
+                else if (e.key === '4') trocarVisao('organograma');
+                else if (e.key === '5') trocarVisao('pessoas');
             }
         });
 
@@ -474,13 +628,14 @@
             const prefs = Store.getPrefs();
             if (prefs.autor) autorInp.value = prefs.autor;
             autorInp.addEventListener('change', () => {
-                Store.savePrefs({ autor: autorInp.value.trim() || 'Equipe Engenharia' });
+                Store.savePrefs({ autor: autorInp.value.trim() || 'Lucas Rodrigues' });
             });
         }
     }
 
     function bootstrap() {
         Store.carregar();
+        Org.initPrefs();
         aplicarCoresCustomizadas(Store.state.settings.cores);
         initTheme();
         initDensidade();
@@ -490,8 +645,10 @@
         const selEscala = document.getElementById('filtro-escala');
         if (selEscala && prefs.escala) selEscala.value = prefs.escala;
 
-        // No mobile, abre por padrão na visão Lista se usuário ainda não escolheu
-        const defaultView = prefs.visao || (window.innerWidth <= 768 ? 'lista' : 'gantt');
+        const defaultView = prefs.visao && ALL_VIEWS.includes(prefs.visao)
+            ? prefs.visao
+            : (window.innerWidth <= 768 ? 'lista' : 'gantt');
+
         bindGlobalEvents();
         ExcelIO.initDropzone();
         popularFiltros();
@@ -526,7 +683,11 @@
         fecharDropdowns,
         debounceBusca,
         abrirContextMenu,
-        cmAcao
+        cmAcao,
+        openCommandPalette,
+        renderCommandPaletteResults,
+        executeCommandPaletteItem,
+        handleCommandPaletteKey
     };
 
     document.addEventListener('DOMContentLoaded', bootstrap);

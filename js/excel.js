@@ -408,9 +408,13 @@
                 if (gestorNome) gestorPendente.push({ id, gestorNome });
             });
 
+            const modeAtual = document.querySelector('input[name="import-mode"]:checked')?.value || 'replace';
+            const poolPessoas = modeAtual === 'merge' ? [...pessoas, ...Store.state.pessoas] : pessoas;
+
             gestorPendente.forEach(item => {
                 const p = pessoas.find(x => x.id === item.id);
-                const g = pessoas.find(x => Store.normalizarTexto(x.nome) === Store.normalizarTexto(item.gestorNome));
+                const alvo = Store.normalizarTexto(item.gestorNome);
+                const g = poolPessoas.find(x => Store.normalizarTexto(x.nome) === alvo || Store.normalizarTexto(x.id) === alvo);
                 if (p && g && g.id !== p.id) p.gestorId = g.id;
                 else if (p) avisos.push(`Colaborador "${p.nome}": gestor "${item.gestorNome}" não localizado na aba Pessoas.`);
             });

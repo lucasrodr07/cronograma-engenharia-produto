@@ -31,7 +31,7 @@
             sA.innerHTML = '<option value="Geral">Geral</option>';
         } else {
             lista.forEach(a => {
-                sA.innerHTML += `<option value="${Store.escapeHtml(a)}">${Store.escapeHtml(a)}</option>`;
+                sA.innerHTML += `<option value="${Store.escapeAttr(a)}">${Store.escapeHtml(a)}</option>`;
             });
         }
     }
@@ -43,23 +43,21 @@
 
         popularSelectFases(document.getElementById('i-fase-apqp'), null);
 
-        // Popula projetos disponíveis
         const selP = document.getElementById('i-projeto');
         const todosProjs = Object.keys(Store.state.settings.projetosAnos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
         selP.innerHTML = '';
         todosProjs.forEach(p => {
-            selP.innerHTML += `<option value="${Store.escapeHtml(p)}">${Store.escapeHtml(p)}</option>`;
+            selP.innerHTML += `<option value="${Store.escapeAttr(p)}">${Store.escapeHtml(p)}</option>`;
         });
         if (todosProjs.length === 0) {
             selP.innerHTML = '<option value="">Cadastre um projeto em Setup</option>';
         }
 
-        // Popula dependências
         const sBloq = document.getElementById('i-bloqueada-por');
         sBloq.innerHTML = '<option value="">Nenhuma dependência</option>';
         Store.state.tarefas.forEach(tar => {
             if (!id || tar.id !== id) {
-                sBloq.innerHTML += `<option value="${Store.escapeHtml(tar.id)}">[${Store.escapeHtml(tar.projeto)}] ${Store.escapeHtml(tar.texto)} (${Store.escapeHtml(tar.id)})</option>`;
+                sBloq.innerHTML += `<option value="${Store.escapeAttr(tar.id)}">[${Store.escapeHtml(tar.projeto)}] ${Store.escapeHtml(tar.texto)} (${Store.escapeHtml(tar.id)})</option>`;
             }
         });
 
@@ -67,14 +65,14 @@
 
         if (t) {
             if (t.projeto && ![...selP.options].some(o => o.value === t.projeto)) {
-                selP.innerHTML += `<option value="${Store.escapeHtml(t.projeto)}">${Store.escapeHtml(t.projeto)}</option>`;
+                selP.innerHTML += `<option value="${Store.escapeAttr(t.projeto)}">${Store.escapeHtml(t.projeto)}</option>`;
             }
             selP.value = t.projeto || '';
             atualizarAreasDoModalAcao();
 
             const selA = document.getElementById('i-area');
             if (t.area && ![...selA.options].some(o => o.value === t.area)) {
-                selA.innerHTML += `<option value="${Store.escapeHtml(t.area)}">${Store.escapeHtml(t.area)}</option>`;
+                selA.innerHTML += `<option value="${Store.escapeAttr(t.area)}">${Store.escapeHtml(t.area)}</option>`;
             }
             selA.value = t.area || '';
 
@@ -122,7 +120,7 @@
             document.getElementById('i-status').value = 'informativo';
             sBloq.value = '';
             document.getElementById('i-texto').value = '';
-            document.getElementById('i-responsavel').value = '';
+            document.getElementById('i-responsavel').value = defaults?.responsavel || '';
             subtarefasEditando = [];
             comentariosEditando = [];
             workflowLogEditando = [];
@@ -172,8 +170,7 @@
             if (!cad) label += ' (externo)';
             else if (cad.ativo === false) label += ' (inativo)';
 
-            const safeArg = Store.escapeHtml(name).replace(/'/g, '&#39;');
-            html += `<button type="button" class="${cls}" onclick="Modals.toggleResp('${safeArg}')">${Store.escapeHtml(label)}</button>`;
+            html += `<button type="button" class="${cls}" onclick="Modals.toggleResp('${Store.escapeAttr(name)}')">${Store.escapeHtml(label)}</button>`;
         });
 
         container.innerHTML = html;
@@ -385,7 +382,7 @@
         if (!t) return;
 
         const nomeResp = t.responsavel ? t.responsavel.split(',')[0].trim() : '';
-        const pessoa = Store.state.pessoas.find(p => p.nome === nomeResp);
+        const pessoa = Store.state.pessoas.find(p => Store.normalizarTexto(p.nome) === Store.normalizarTexto(nomeResp));
         const container = document.getElementById('wf-form-container');
 
         if (!pessoa) {
@@ -400,7 +397,6 @@
         if (!gestor) { App.showToast('Gestor imediato não encontrado.'); return; }
 
         const novoNivel = (t.nivelEscalonamento || 0) + 1;
-        const gestorNomeArg = Store.escapeHtml(gestor.nome).replace(/'/g, '&#39;');
         container.innerHTML = `
             <div class="wf-modal-inner">
                 <p style="margin-top:0;"><strong>Transferir responsabilidade para:</strong> ${Store.escapeHtml(gestor.nome)} (Nível L${novoNivel})</p>
@@ -409,7 +405,7 @@
                 <label for="wf-justificativa-escalon">Motivo do Escalonamento</label>
                 <textarea id="wf-justificativa-escalon" placeholder="Descreva o bloqueio crítico que gerou o escalonamento..."></textarea>
                 <div class="btn-row">
-                    <button type="button" class="btn btn-danger" onclick="Modals.confirmarEscalonamento('${Store.escapeHtml(gestor.id)}', '${gestorNomeArg}', ${novoNivel})">Confirmar Escalonamento L${novoNivel}</button>
+                    <button type="button" class="btn btn-danger" onclick="Modals.confirmarEscalonamento('${Store.escapeAttr(gestor.id)}', '${Store.escapeAttr(gestor.nome)}', ${novoNivel})">Confirmar Escalonamento L${novoNivel}</button>
                     <button type="button" class="btn btn-secondary" onclick="document.getElementById('wf-form-container').innerHTML=''">Cancelar</button>
                 </div>
             </div>`;
@@ -530,8 +526,8 @@
 
         let responsavelId = null;
         if (responsavel) {
-            const principal = responsavel.split(',')[0].trim();
-            const p = Store.state.pessoas.find(x => x.nome === principal);
+            const principal = Store.normalizarTexto(responsavel.split(',')[0]);
+            const p = Store.state.pessoas.find(x => Store.normalizarTexto(x.nome) === principal);
             if (p) responsavelId = p.id;
         }
 
@@ -611,6 +607,148 @@
     }
 
     /* ========================================================= */
+    /* MODAL COLABORADOR (COM PRESERVAÇÃO DE ID E SEM CICLOS)    */
+    /* ========================================================= */
+    function validatePessoaField() {
+        const inp = document.getElementById('pessoa-nome-input');
+        const err = document.getElementById('err-pessoa-nome');
+        if (!inp || !err) return true;
+        const valid = inp.value.trim().length > 0;
+        inp.classList.toggle('invalid', !valid);
+        err.textContent = valid ? '' : 'O nome completo do colaborador é obrigatório.';
+        return valid;
+    }
+
+    function abrirModalPessoa(id = null) {
+        const p = id ? Store.state.pessoas.find(x => x.id === id) : null;
+        document.getElementById('pessoa-edit-id').value = p ? p.id : '';
+        document.getElementById('form-pessoa-titulo').textContent = p ? `Editar Colaborador — ${p.nome}` : 'Cadastrar Novo Colaborador';
+
+        const noteEl = document.getElementById('pessoa-id-preserve-note');
+        if (noteEl) {
+            if (p) {
+                noteEl.style.display = 'block';
+                noteEl.innerHTML = `Registro existente na estrutura organizacional (ID preservado: <code class="mono">${Store.escapeHtml(p.id)}</code>).`;
+            } else {
+                noteEl.style.display = 'none';
+            }
+        }
+
+        document.getElementById('pessoa-nome-input').value = p ? p.nome : '';
+        document.getElementById('pessoa-cargo-input').value = p ? (p.cargo || '') : '';
+        document.getElementById('pessoa-isgestor-select').value = p && p.isGestor ? 'true' : 'false';
+        document.getElementById('pessoa-areas-input').value = p ? (p.areasResp || '') : '';
+        document.getElementById('pessoa-ativo-select').value = (!p || p.ativo) ? 'true' : 'false';
+
+        const btnExcluir = document.getElementById('btn-excluir-pessoa');
+        if (btnExcluir) btnExcluir.style.display = p ? 'inline-flex' : 'none';
+
+        // Dropdown de gestor sem ciclos (exclui o próprio colaborador e todos seus subordinados)
+        const sel = document.getElementById('pessoa-gestor-select');
+        const forbidden = p ? Store.getAllDescendantIds(p.id) : new Set();
+        if (p) forbidden.add(p.id);
+
+        sel.innerHTML = '<option value="">Nenhum (Líder Máximo / Topo)</option>';
+        Store.state.pessoas.forEach(cand => {
+            if (forbidden.has(cand.id)) return;
+            if (!cand.ativo && (!p || p.gestorId !== cand.id)) return;
+            const opt = document.createElement('option');
+            opt.value = cand.id;
+            opt.textContent = cand.ativo ? `${cand.nome}${cand.cargo ? ' — ' + cand.cargo : ''}` : `${cand.nome} (Inativo)`;
+            sel.appendChild(opt);
+        });
+        sel.value = p && p.gestorId ? p.gestorId : '';
+
+        document.getElementById('err-pessoa-nome').textContent = '';
+        document.getElementById('pessoa-nome-input').classList.remove('invalid');
+
+        document.getElementById('modal-pessoa').style.display = 'flex';
+        setTimeout(() => document.getElementById('pessoa-nome-input')?.focus(), 60);
+    }
+
+    function salvarPessoa() {
+        if (!validatePessoaField()) return;
+
+        const editId = document.getElementById('pessoa-edit-id').value;
+        const nome = document.getElementById('pessoa-nome-input').value.trim();
+        const cargo = document.getElementById('pessoa-cargo-input').value.trim();
+        const gestorId = document.getElementById('pessoa-gestor-select').value || null;
+        const isGestor = document.getElementById('pessoa-isgestor-select').value === 'true';
+        const areasResp = document.getElementById('pessoa-areas-input').value.trim();
+        const ativo = document.getElementById('pessoa-ativo-select').value === 'true';
+
+        if (editId && gestorId) {
+            const forbidden = Store.getAllDescendantIds(editId);
+            forbidden.add(editId);
+            if (forbidden.has(gestorId)) {
+                App.showToast('Hierarquia inválida: não é possível definir um subordinado como gestor.');
+                return;
+            }
+        }
+
+        if (editId) {
+            const idx = Store.state.pessoas.findIndex(x => x.id === editId);
+            if (idx >= 0) {
+                const nomeAntigo = Store.state.pessoas[idx].nome;
+                Store.state.pessoas[idx] = { id: editId, nome, cargo, gestorId, isGestor, areasResp, ativo };
+                if (nomeAntigo && nomeAntigo !== nome) {
+                    Store.state.tarefas.forEach(t => {
+                        if (t.responsavelId === editId || (t.responsavel && t.responsavel.split(',').map(s => s.trim()).includes(nomeAntigo))) {
+                            const updatedList = (t.responsavel || '').split(',').map(s => {
+                                const clean = s.trim();
+                                return clean === nomeAntigo ? nome : clean;
+                            }).filter(Boolean);
+                            if (updatedList.length === 0 && t.responsavelId === editId) updatedList.push(nome);
+                            t.responsavel = updatedList.join(', ');
+                        }
+                    });
+                }
+            }
+            App.showToast('Colaborador atualizado (ID e hierarquia preservados).', 'success');
+        } else {
+            Store.state.pessoas.push({
+                id: 'p_' + Date.now(),
+                nome,
+                cargo,
+                gestorId,
+                isGestor,
+                areasResp,
+                ativo
+            });
+            App.showToast('Colaborador cadastrado com sucesso.', 'success');
+        }
+
+        Store.salvar();
+        fecharModais();
+        App.renderizarTudo();
+    }
+
+    function togglePessoaAtivo(personId) {
+        const p = Store.state.pessoas.find(x => x.id === personId);
+        if (!p) return;
+        p.ativo = !p.ativo;
+        Store.salvar();
+        App.renderizarTudo();
+        App.showToast(`${p.nome} marcado como ${p.ativo ? 'Ativo' : 'Inativo (Legado)'}.`, 'success');
+    }
+
+    function removerPessoaAtual() {
+        const id = document.getElementById('pessoa-edit-id').value;
+        if (!id) return;
+        const p = Store.state.pessoas.find(x => x.id === id);
+        if (!p) return;
+        const subs = Store.state.pessoas.filter(x => x.gestorId === id);
+        const msg = `Excluir "${p.nome}"?${subs.length > 0 ? `\n\n${subs.length} subordinado(s) ficarão sem gestor imediato.` : ''}\n\nDica: se quiser manter o histórico, use "Inativo (Legado Histórico)".`;
+        if (!confirm(msg)) return;
+        subs.forEach(s => { s.gestorId = null; });
+        Store.state.pessoas = Store.state.pessoas.filter(x => x.id !== id);
+        Store.salvar();
+        fecharModais();
+        App.renderizarTudo();
+        App.showToast('Colaborador excluído.', 'success');
+    }
+
+    /* ========================================================= */
     /* MODAL SETUP (PROJETOS, SETORES, CORES, RESET)             */
     /* ========================================================= */
     function abrirModalConfig() {
@@ -620,18 +758,18 @@
 
     function renderizarListasConfig() {
         const esc = Store.escapeHtml;
+        const escA = Store.escapeAttr;
         const projs = Object.keys(Store.state.settings.projetosAnos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
         let hP = '';
         projs.forEach(p => {
             const anos = Store.state.settings.projetosAnos[p] || [];
             const faixa = anos.length ? `${Math.min(...anos)}–${Math.max(...anos)}` : '-';
-            const pArg = esc(p).replace(/'/g, '&#39;');
             hP += `<div class="item-row">
                 <div><strong>${esc(p)}</strong> <span class="mono" style="font-size:10.5px; color:var(--ink-muted);">(${faixa})</span></div>
                 <div class="item-row-actions">
-                    <button type="button" class="btn-mini edit" onclick="Modals.carregarProjSetup('${pArg}')">Editar</button>
-                    <button type="button" class="btn-mini danger" onclick="Modals.removerP('${pArg}')">Excluir</button>
+                    <button type="button" class="btn-mini edit" onclick="Modals.carregarProjSetup('${escA(p)}')">Editar</button>
+                    <button type="button" class="btn-mini danger" onclick="Modals.removerP('${escA(p)}')">Excluir</button>
                 </div>
             </div>`;
         });
@@ -640,11 +778,10 @@
         let hA = '';
         projs.forEach(p => {
             const setores = Store.state.settings.areas[p] || [];
-            const pArg = esc(p).replace(/'/g, '&#39;');
             setores.forEach((a, i) => {
                 hA += `<div class="item-row">
                     <span><b>[${esc(p)}]</b> ${esc(a)}</span>
-                    <button type="button" class="btn-mini danger" onclick="Modals.removerA('${pArg}', ${i})">Excluir</button>
+                    <button type="button" class="btn-mini danger" onclick="Modals.removerA('${escA(p)}', ${i})">Excluir</button>
                 </div>`;
             });
         });
@@ -652,7 +789,7 @@
 
         const sel = document.getElementById('cfg-area-proj');
         const valorAtual = sel.value;
-        sel.innerHTML = projs.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+        sel.innerHTML = projs.map(p => `<option value="${escA(p)}">${esc(p)}</option>`).join('');
         if (valorAtual && projs.includes(valorAtual)) sel.value = valorAtual;
 
         const cores = Store.state.settings.cores || Store.DEFAULT_COLORS;
@@ -778,8 +915,17 @@
         App.showToast('Cores padrão restauradas.', 'success');
     }
 
+    function zerarOperacionalMantendoPessoas() {
+        const qtPessoas = Store.state.pessoas.length;
+        if (!confirm(`Zerar todos os projetos e atividades?\n\nOs ${qtPessoas} colaborador(es) e toda a hierarquia do Organograma serão preservados integralmente.`)) return;
+        Store.zerarOperacionalPreservandoPessoas();
+        renderizarListasConfig();
+        App.renderizarTudo();
+        App.showToast(`Projetos e atividades zerados. ${qtPessoas} colaborador(es) preservado(s).`, 'success');
+    }
+
     function restaurarDadosExemplo() {
-        if (!confirm('Restaurar a base com os projetos e atividades de exemplo? Os dados atuais serão substituídos.')) return;
+        if (!confirm('Restaurar a base com os projetos de exemplo e a estrutura organizacional completa?')) return;
         Store.restaurarExemplos();
         renderizarListasConfig();
         App.renderizarTudo();
@@ -787,172 +933,11 @@
     }
 
     function limparBaseCompleta() {
-        if (!confirm('Limpar todos os projetos, setores, atividades e colaboradores desta base local?')) return;
+        if (!confirm('Limpar TUDO (projetos, setores, atividades e colaboradores) desta base local?')) return;
         Store.limparTudo();
         renderizarListasConfig();
         App.renderizarTudo();
         App.showToast('Base local limpa.', 'warning');
-    }
-
-    /* ========================================================= */
-    /* MODAL PESSOAS (EQUIPE E HIERARQUIA)                       */
-    /* ========================================================= */
-    function abrirModalPessoas() {
-        limparFormPessoa();
-        const busca = document.getElementById('busca-pessoas-modal');
-        if (busca) busca.value = '';
-        atualizarDropdownGestorModal();
-        renderizarListaPessoasModal();
-        document.getElementById('modal-pessoas').style.display = 'flex';
-    }
-
-    function renderizarListaPessoasModal() {
-        const container = document.getElementById('lista-pessoas-modal');
-        const termo = Store.normalizarTexto(document.getElementById('busca-pessoas-modal')?.value || '');
-        const esc = Store.escapeHtml;
-
-        const filtradas = Store.state.pessoas.filter(p => {
-            if (!termo) return true;
-            return Store.normalizarTexto(`${p.nome} ${p.cargo || ''} ${p.areasResp || ''}`).includes(termo);
-        });
-
-        if (filtradas.length === 0) {
-            container.innerHTML = '<div class="empty-state" style="padding:18px;">Nenhum colaborador encontrado.</div>';
-            return;
-        }
-
-        container.innerHTML = filtradas.map(p => {
-            const gestor = p.gestorId ? Store.state.pessoas.find(g => g.id === p.gestorId) : null;
-            const iniciais = p.nome.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-            const idSafe = esc(p.id);
-            return `
-                <div class="pessoa-card ${p.ativo === false ? 'inativo' : ''}">
-                    <div class="pessoa-avatar ${p.isGestor ? 'is-manager' : ''}">${esc(iniciais)}</div>
-                    <div class="pessoa-info">
-                        <div class="pessoa-nome">${esc(p.nome)} ${p.ativo === false ? '<span style="color:#dc2626; font-size:10.5px;">(Inativo)</span>' : ''}</div>
-                        <div class="pessoa-meta"><strong>Cargo:</strong> ${esc(p.cargo || 'Não informado')} • <strong>Gestor:</strong> ${p.isGestor ? 'Sim' : 'Não'}</div>
-                        <div class="pessoa-meta"><strong>Áreas:</strong> ${esc(p.areasResp || '—')} • <strong>Responde a:</strong> ${esc(gestor ? gestor.nome : 'Líder Máximo')}</div>
-                    </div>
-                    <div class="pessoa-actions">
-                        <button type="button" class="btn-mini edit" onclick="Modals.editarPessoa('${idSafe}')">Editar</button>
-                        <button type="button" class="btn-mini danger" onclick="Modals.removerPessoa('${idSafe}')">Excluir</button>
-                    </div>
-                </div>`;
-        }).join('');
-    }
-
-    function atualizarDropdownGestorModal() {
-        const sel = document.getElementById('pessoa-gestor-select');
-        const editId = document.getElementById('pessoa-edit-id').value;
-        sel.innerHTML = '<option value="">Nenhum (Líder Máximo)</option>';
-        Store.state.pessoas.forEach(p => {
-            if (p.id !== editId && p.ativo !== false) {
-                sel.innerHTML += `<option value="${Store.escapeHtml(p.id)}">${Store.escapeHtml(p.nome)}</option>`;
-            }
-        });
-    }
-
-    function salvarPessoa() {
-        const nome = document.getElementById('pessoa-nome-input').value.trim();
-        const cargo = document.getElementById('pessoa-cargo-input').value.trim();
-        const gestorId = document.getElementById('pessoa-gestor-select').value || null;
-        const isGestor = document.getElementById('pessoa-isgestor-select').value === 'true';
-        const areasResp = document.getElementById('pessoa-areas-input').value.trim();
-        const ativo = document.getElementById('pessoa-ativo-select').value === 'true';
-        const editId = document.getElementById('pessoa-edit-id').value;
-
-        if (!nome) { App.showToast('Informe o nome completo do colaborador.'); return; }
-
-        if (editId) {
-            const idx = Store.state.pessoas.findIndex(p => p.id === editId);
-            if (idx >= 0) {
-                const nomeAntigo = Store.state.pessoas[idx].nome;
-                Store.state.pessoas[idx] = { id: editId, nome, cargo, gestorId, isGestor, areasResp, ativo };
-                if (nomeAntigo && nomeAntigo !== nome) {
-                    Store.state.tarefas.forEach(t => {
-                        if (t.responsavelId === editId || t.responsavel === nomeAntigo) {
-                            t.responsavel = t.responsavel
-                                .split(',')
-                                .map(s => s.trim() === nomeAntigo ? nome : s.trim())
-                                .join(', ');
-                        }
-                    });
-                }
-            }
-            App.showToast('Colaborador atualizado.', 'success');
-        } else {
-            Store.state.pessoas.push({
-                id: 'P' + Date.now(),
-                nome,
-                cargo,
-                gestorId,
-                isGestor,
-                areasResp,
-                ativo
-            });
-            App.showToast('Colaborador cadastrado.', 'success');
-        }
-
-        Store.salvar();
-        limparFormPessoa();
-        atualizarDropdownGestorModal();
-        renderizarListaPessoasModal();
-        App.renderizarTudo();
-    }
-
-    function editarPessoa(id) {
-        const p = Store.state.pessoas.find(x => x.id === id);
-        if (!p) return;
-        document.getElementById('pessoa-edit-id').value = p.id;
-        atualizarDropdownGestorModal();
-        document.getElementById('pessoa-nome-input').value = p.nome;
-        document.getElementById('pessoa-cargo-input').value = p.cargo || '';
-        document.getElementById('pessoa-isgestor-select').value = p.isGestor ? 'true' : 'false';
-        document.getElementById('pessoa-areas-input').value = p.areasResp || '';
-        document.getElementById('pessoa-ativo-select').value = p.ativo !== false ? 'true' : 'false';
-
-        const sel = document.getElementById('pessoa-gestor-select');
-        if (p.gestorId && ![...sel.options].some(o => o.value === p.gestorId)) {
-            const g = Store.state.pessoas.find(x => x.id === p.gestorId);
-            if (g) sel.innerHTML += `<option value="${Store.escapeHtml(g.id)}">${Store.escapeHtml(g.nome)} (Inativo)</option>`;
-        }
-        sel.value = p.gestorId || '';
-        document.getElementById('btn-cancelar-edicao-pessoa').style.display = 'inline-flex';
-        document.getElementById('form-pessoa-titulo').textContent = 'Editar Colaborador';
-        document.getElementById('pessoa-nome-input').focus();
-    }
-
-    function cancelarEdicaoPessoa() {
-        limparFormPessoa();
-        atualizarDropdownGestorModal();
-    }
-
-    function limparFormPessoa() {
-        document.getElementById('pessoa-edit-id').value = '';
-        document.getElementById('pessoa-nome-input').value = '';
-        document.getElementById('pessoa-cargo-input').value = '';
-        document.getElementById('pessoa-gestor-select').value = '';
-        document.getElementById('pessoa-isgestor-select').value = 'false';
-        document.getElementById('pessoa-areas-input').value = '';
-        document.getElementById('pessoa-ativo-select').value = 'true';
-        document.getElementById('btn-cancelar-edicao-pessoa').style.display = 'none';
-        document.getElementById('form-pessoa-titulo').textContent = 'Cadastrar Colaborador';
-    }
-
-    function removerPessoa(id) {
-        const p = Store.state.pessoas.find(x => x.id === id);
-        if (!p) return;
-        const subs = Store.state.pessoas.filter(x => x.gestorId === id);
-        const msg = `Excluir "${p.nome}"?${subs.length > 0 ? `\n\n${subs.length} subordinado(s) ficarão sem gestor imediato.` : ''}`;
-        if (!confirm(msg)) return;
-        subs.forEach(s => { s.gestorId = null; });
-        Store.state.pessoas = Store.state.pessoas.filter(x => x.id !== id);
-        Store.salvar();
-        limparFormPessoa();
-        atualizarDropdownGestorModal();
-        renderizarListaPessoasModal();
-        App.renderizarTudo();
-        App.showToast('Colaborador excluído.', 'success');
     }
 
     window.Modals = {
@@ -978,6 +963,11 @@
         switchTab,
         salvarTarefa,
         apagarTarefaAtual,
+        validatePessoaField,
+        abrirModalPessoa,
+        salvarPessoa,
+        togglePessoaAtivo,
+        removerPessoaAtual,
         abrirModalConfig,
         renderizarListasConfig,
         carregarProjSetup,
@@ -988,14 +978,8 @@
         removerA,
         salvarCoresCustomizadas,
         restaurarCoresOriginais,
+        zerarOperacionalMantendoPessoas,
         restaurarDadosExemplo,
-        limparBaseCompleta,
-        abrirModalPessoas,
-        renderizarListaPessoasModal,
-        atualizarDropdownGestorModal,
-        salvarPessoa,
-        editarPessoa,
-        cancelarEdicaoPessoa,
-        removerPessoa
+        limparBaseCompleta
     };
 })();

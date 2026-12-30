@@ -1,6 +1,22 @@
 (function () {
     let panBound = false;
     let movedDuringPan = false;
+    const collapsedProjects = new Set();
+
+    function toggleProjetoCollapse(projName) {
+        if (collapsedProjects.has(projName)) collapsedProjects.delete(projName);
+        else collapsedProjects.add(projName);
+        App.renderizarVisaoAtual();
+    }
+
+    function expandirRecolherTodos(expandir) {
+        if (expandir) {
+            collapsedProjects.clear();
+        } else {
+            Object.keys(Store.state.settings.projetosAnos).forEach(p => collapsedProjects.add(p));
+        }
+        App.renderizarVisaoAtual();
+    }
 
     function initPan() {
         if (panBound) return;
@@ -15,7 +31,7 @@
         let scrollTop = 0;
 
         container.addEventListener('mousedown', (e) => {
-            if (e.button !== 0 || e.target.closest('.task-wrapper')) return;
+            if (e.button !== 0 || e.target.closest('.task-wrapper') || e.target.closest('.col-proj-clickable')) return;
             isPanning = true;
             movedDuringPan = false;
             startX = e.pageX - container.offsetLeft;
@@ -76,6 +92,7 @@
                 ds: iso,
                 d: dt.getDate(),
                 mo,
+                q: Math.floor(mo / 3) + 1,
                 mCurto: Dates.MESES_CURTO[mo],
                 mLongo: Dates.MESES_LONGO[mo],
                 s: dt.getDay(),
@@ -103,7 +120,22 @@
         h += `<svg class="gantt-dep-svg" id="gantt-dep-svg" aria-hidden="true"></svg>`;
         h += `<table class="gantt-table zoom-${escala}">${colgroup}<thead>`;
 
-        if (escala === 'mensal') {
+        if (escala === 'trimestral') {
+            h += `<tr class="head-ano"><th class="col-proj">PROJETO</th><th class="col-area">${ano}</th>`;
+            for (let i = 0; i < dArr.length; i++) {
+                const q = dArr[i].q;
+                let span = 1;
+                while (i + 1 < dArr.length && dArr[i + 1].q === q) { span++; i++; }
+                h += `<th colspan="${span}">Q${q} ${ano}</th>`;
+            }
+            h += `</tr><tr class="head-mes"><th class="col-proj"></th><th class="col-area">SETOR</th>`;
+            for (let i = 0; i < dArr.length; i++) {
+                let span = 1;
+                while (i + 1 < dArr.length && dArr[i + 1].mo === dArr[i].mo) { span++; i++; }
+                h += `<th colspan="${span}">${dArr[i].mCurto}</th>`;
+            }
+            h += `</tr>`;
+        } else if (escala === 'mensal') {
             h += `<tr class="head-ano"><th class="col-proj">PROJETO</th><th class="col-area">${ano}</th>`;
             h += `<th colspan="${dArr.length}">${ano}</th></tr>`;
             h += `<tr class="head-mes"><th class="col-proj"></th><th class="col-area">SETOR</th>`;
@@ -122,7 +154,7 @@
             }
             h += `</tr>`;
 
-            h += `<tr class="head-cw"><th class="col-proj">${escala === 'semanal' ? '' : ''}</th><th class="col-area">SETOR</th>`;
+            h += `<tr class="head-cw"><th class="col-proj"></th><th class="col-area">SETOR</th>`;
             for (let i = 0; i < dArr.length; i++) {
                 const cwNum = dArr[i].cw;
                 let span = 1;
@@ -155,6 +187,24 @@
             const exibe = aF === 'ALL' ? areasProj : areasProj.filter(a => a === aF);
             const projMeta = Store.state.settings.projetosMeta?.[proj];
             const descCurta = projMeta?.descricao ? esc(projMeta.descricao) : `${areasProj.length} setor(es)`;
+            const projArg = Store.escapeAttr(proj);
+
+            if (collapsedProjects.has(proj)) {
+                const qtProj = tFiltradas.filter(x => x.projeto === proj).length;
+                h += `<tr>
+                    <td class="col-proj col-proj-clickable" onclick="Gantt.toggleProjetoCollapse('${projArg}')">
+                        <div class="col-proj-sticky-text" title="Clique para expandir ${esc(proj)}">
+                            <span class="col-proj-name"><span class="proj-caret">▸</span>${esc(proj)}</span>
+                            <span class="col-proj-sub">${qtProj} atividade(s)</span>
+                        </div>
+                    </td>
+                    <td class="col-area" style="color:var(--ink-muted); font-style:italic;">Recolhido (${exibe.length})</td>
+                    <td colspan="${dArr.length}" style="text-align:left; padding-left:14px; color:var(--ink-muted); font-size:11px; cursor:pointer;" onclick="Gantt.toggleProjetoCollapse('${projArg}')">
+                        Clique para expandir os setores de ${esc(proj)}
+                    </td>
+                </tr>`;
+                return;
+            }
 
             if (exibe.length === 0) {
                 if (aF === 'ALL') {
@@ -196,9 +246,9 @@
                 data.camadas.forEach((camada, cIdx) => {
                     h += `<tr>`;
                     if (isFirstRowProj) {
-                        h += `<td rowspan="${totalRowsProj}" class="col-proj">
-                            <div class="col-proj-sticky-text" title="${esc(proj)}${projMeta?.descricao ? ' — ' + esc(projMeta.descricao) : ''}">
-                                <span class="col-proj-name">${esc(proj)}</span>
+                        h += `<td rowspan="${totalRowsProj}" class="col-proj col-proj-clickable" onclick="Gantt.toggleProjetoCollapse('${projArg}')">
+                            <div class="col-proj-sticky-text" title="${esc(proj)}${projMeta?.descricao ? ' — ' + esc(projMeta.descricao) : ''} (clique para recolher)">
+                                <span class="col-proj-name"><span class="proj-caret">▾</span>${esc(proj)}</span>
                                 <span class="col-proj-sub">${descCurta}</span>
                             </div>
                         </td>`;
@@ -494,6 +544,8 @@
 
     window.Gantt = {
         render,
+        toggleProjetoCollapse,
+        expandirRecolherTodos,
         onCellClick,
         onTaskClick,
         onTaskHover,
