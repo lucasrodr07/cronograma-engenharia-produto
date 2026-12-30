@@ -384,9 +384,35 @@
         pessoas: []
     };
 
+    function migrarPessoasSeNecessario(listaAtual, jaMigradoV2) {
+        const padrao = criarPessoasIniciais();
+        if (!Array.isArray(listaAtual) || listaAtual.length === 0) {
+            return { pessoas: padrao, mudou: true };
+        }
+        // Se veio de base antiga sem Lucas Rodrigues e sem flag de migração v2,
+        // preserva quaisquer pessoas customizadas e garante os 14 colaboradores padrão
+        if (!jaMigradoV2) {
+            const mapaPorId = new Map(listaAtual.map(p => [p.id, p]));
+            const nomesNorm = new Set(listaAtual.map(p => normalizarTexto(p.nome)));
+            let adicionou = false;
+            const combinadas = [...listaAtual];
+            padrao.forEach(p => {
+                if (!mapaPorId.has(p.id) && !nomesNorm.has(normalizarTexto(p.nome))) {
+                    combinadas.push(p);
+                    adicionou = true;
+                }
+            });
+            return { pessoas: combinadas, mudou: adicionou };
+        }
+        return { pessoas: listaAtual, mudou: false };
+    }
+
     function carregar() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            const rawV2 = localStorage.getItem(STORAGE_KEY);
+            const rawV1 = !rawV2 ? localStorage.getItem('cep_base_v1') : null;
+            const raw = rawV2 || rawV1;
+
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed && parsed.settings && Array.isArray(parsed.tarefas)) {
@@ -397,8 +423,11 @@
                         cores: { ...DEFAULT_COLORS, ...(parsed.settings.cores || {}) }
                     };
                     state.tarefas = parsed.tarefas || [];
-                    state.pessoas = Array.isArray(parsed.pessoas) ? parsed.pessoas : criarPessoasIniciais();
-                    garantirIntegridade(false);
+
+                    const jaMigradoV2 = Boolean(rawV2 && parsed.orgMigrated === true);
+                    const mig = migrarPessoasSeNecessario(parsed.pessoas, jaMigradoV2);
+                    state.pessoas = mig.pessoas;
+                    garantirIntegridade(mig.mudou || !rawV2 || !jaMigradoV2);
                     return;
                 }
             }
@@ -416,6 +445,7 @@
     function salvar() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                orgMigrated: true,
                 settings: state.settings,
                 tarefas: state.tarefas,
                 pessoas: state.pessoas,

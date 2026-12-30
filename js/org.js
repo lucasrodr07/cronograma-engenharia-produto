@@ -733,9 +733,15 @@
             dirShellRendered = true;
             container.innerHTML = `
                 <div class="people-dir-toolbar">
-                    <div>
-                        <h3>Diretório de Colaboradores</h3>
-                        <span id="people-dir-summary" class="panel-sub"></span>
+                    <div class="people-dir-head-row">
+                        <div>
+                            <h3>Diretório de Colaboradores</h3>
+                            <span id="people-dir-summary" class="panel-sub"></span>
+                        </div>
+                        <div class="people-dir-primary-actions">
+                            <button type="button" class="btn btn-secondary" onclick="App.trocarVisao('organograma')">Organograma</button>
+                            <button type="button" class="btn btn-primary" id="btn-dir-nova-pessoa" onclick="Modals.abrirModalPessoa(null)">+ Nova Pessoa</button>
+                        </div>
                     </div>
                     <div class="people-dir-controls">
                         <input type="text" id="dir-search-input" value="${Store.escapeAttr(dirFilter.search)}" placeholder="Buscar nome, cargo ou área..." oninput="Org.onDirFilterChange()">
@@ -748,8 +754,6 @@
                             <input type="checkbox" id="dir-only-managers" ${dirFilter.onlyManagers ? 'checked' : ''} onchange="Org.onDirFilterChange()">
                             <span>Apenas Gestores</span>
                         </label>
-                        <button type="button" class="btn btn-secondary" onclick="App.trocarVisao('organograma')">Abrir Organograma</button>
-                        <button type="button" class="btn btn-primary" onclick="Modals.abrirModalPessoa(null)">+ Novo Colaborador</button>
                     </div>
                 </div>
                 <div id="people-dir-grid" class="directory-grid"></div>`;
