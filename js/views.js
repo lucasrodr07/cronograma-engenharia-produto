@@ -173,7 +173,7 @@
             const idSafe = escA(t.id);
             const escBadge = (t.nivelEscalonamento || 0) > 0 ? `<span class="task-badge escalado">L${t.nivelEscalonamento}</span>` : '';
             const subBadge = t.subtarefas?.length ? `<span class="task-badge sub-count">${t.subtarefas.filter(s => s.feita).length}/${t.subtarefas.length}</span>` : '';
-            const fasePill = fase ? `<span class="apqp-chip ${fase.id}" title="${escA(fase.nome)}">${fase.codigo}</span>` : '<span style="color:var(--ink-muted);">—</span>';
+            const fasePill = fase ? `<span class="apqp-chip ${fase.id}" title="${escA(fase.nome)}">${fase.codigo}</span>` : '<span style="color:var(--ink-muted);">-</span>';
             const statusChip = getStatusChip(t);
 
             tableHtml += `
@@ -189,7 +189,7 @@
                             ${escBadge}${subBadge}
                         </div>
                     </td>
-                    <td>${esc(t.responsavel || '—')}</td>
+                    <td>${esc(t.responsavel || '-')}</td>
                     <td class="mono" style="white-space:nowrap; font-size:11.5px;">
                         ${Dates.formatBR(t.inicio, true)} → ${Dates.formatBR(t.fim, true)}
                         ${t.fimReal ? `<div style="font-size:10px; color:${t.fimReal > t.fim ? '#dc2626' : '#0f766e'};">Real: ${Dates.formatBR(t.fimReal, true)}</div>` : ''}
@@ -277,7 +277,7 @@
         projsVisiveis.forEach(proj => {
             const meta = Store.state.settings.projetosMeta?.[proj] || {};
             const anos = Store.state.settings.projetosAnos[proj] || [ano];
-            const periodoLabel = anos.length > 1 ? `${Math.min(...anos)}–${Math.max(...anos)}` : String(anos[0]);
+            const periodoLabel = anos.length > 1 ? `${Math.min(...anos)}-${Math.max(...anos)}` : String(anos[0]);
             const tarefasProj = Store.state.tarefas.filter(t => t.projeto === proj);
             const total = tarefasProj.length;
             const prog = total > 0 ? Math.round(tarefasProj.reduce((acc, t) => acc + (t.progresso || 0), 0) / total) : 0;

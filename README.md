@@ -16,7 +16,7 @@ Ferramenta web de cronograma e estrutura organizacional voltada para **Engenhari
   - Workflow de remarcação com justificativa obrigatória e escalonamento hierárquico (`L1`, `L2`, ...) seguindo a árvore cadastrada em **Pessoas**.
   - Reinicialização operacional segura em **Setup** (zera projetos e atividades mantendo integralmente todos os colaboradores e a hierarquia).
 - **Importação e exportação:**
-  - **Excel (`.xlsx`):** exporta arquivo em 4 abas (`Atividades`, `Projetos`, `Pessoas` e `Resumo`), permite editar na planilha e reimportar validando colunas, datas, status, progresso e dependências — com opção de **substituir a base** ou **mesclar/atualizar por ID** e relatório claro de erros, avisos e sucesso.
+  - **Excel (`.xlsx`):** exporta arquivo em 4 abas (`Atividades`, `Projetos`, `Pessoas` e `Resumo`), permite editar na planilha e reimportar validando colunas, datas, status, progresso e dependências, com opção de **substituir a base** ou **mesclar/atualizar por ID** e relatório claro de erros, avisos e sucesso.
   - **Planilha modelo (`.xlsx`)**, **CSV (UTF-8)** da visão filtrada, **Impressão / PDF** e **Backup / Restauração JSON**.
 - **Paleta de Comandos (`Ctrl + K`):** navegação rápida entre módulos, colaboradores e atividades.
 
@@ -35,7 +35,7 @@ Datas aceitas na importação: `AAAA-MM-DD`, `DD/MM/AAAA` ou formato nativo de d
 
 Esta aplicação armazena os dados localmente no navegador via `localStorage` e usa planilhas `.xlsx` (ou `.json`) para backup e compartilhamento, dispensando backend externo e mantendo o repositório sem chaves de API.
 
-> **Nota sobre Firebase Web (para projetos que utilizam Firestore):** a `apiKey` presente na configuração web do Firebase não é um segredo — ela atua apenas como identificador público do projeto cliente. Em aplicações com Firebase, a segurança real é garantida exclusivamente pelas **Firestore Security Rules** (controle de leitura/escrita e autenticação) combinadas com **restrição de domínio (HTTP Referrer)** no console do Google Cloud. Como este projeto opera em modo local com sincronização via Excel, o Firebase não é utilizado aqui.
+> **Nota sobre Firebase Web (para projetos que utilizam Firestore):** a `apiKey` presente na configuração web do Firebase não é um segredo, ela atua apenas como identificador público do projeto cliente. Em aplicações com Firebase, a segurança real é garantida exclusivamente pelas **Firestore Security Rules** (controle de leitura/escrita e autenticação) combinadas com **restrição de domínio (HTTP Referrer)** no console do Google Cloud. Como este projeto opera em modo local com sincronização via Excel, o Firebase não é utilizado aqui.
 
 ## Como executar
 
@@ -51,8 +51,8 @@ Não exige etapa de build:
 
 ## Atalhos de teclado
 
-- `Ctrl + K` — abrir paleta de comandos
-- `Ctrl + F` — focar busca da visão atual
-- `T` — ir para a data de hoje no Gantt
-- `1` a `5` — alternar entre Gantt, Lista/Kanban, Projetos, Organograma e Pessoas
-- `Esc` — fechar modais e menus
+- `Ctrl + K`, abrir paleta de comandos
+- `Ctrl + F`, focar busca da visão atual
+- `T`, ir para a data de hoje no Gantt
+- `1` a `5`, alternar entre Gantt, Lista/Kanban, Projetos, Organograma e Pessoas
+- `Esc`, fechar modais e menus

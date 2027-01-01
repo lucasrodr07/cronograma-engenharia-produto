@@ -812,7 +812,7 @@
                         <span class="status-pill ${p.ativo ? 'ok' : 'late'}">${p.ativo ? 'Ativo' : 'Inativo'}</span>
                     </div>
                     <div class="pdc-meta">
-                        <div><strong>Áreas:</strong> ${esc(p.areasResp || '—')}</div>
+                        <div><strong>Áreas:</strong> ${esc(p.areasResp || '-')}</div>
                         <div><strong>Gestor:</strong> ${gestor ? esc(gestor.nome) : 'Líder Máximo'}</div>
                         <div class="pdc-counts">
                             <span><strong>Equipe direta:</strong> ${directCount}</span>

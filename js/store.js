@@ -3,12 +3,12 @@
     const PREFS_KEY = 'cep_prefs_v2';
 
     const FASES_APQP = [
-        { id: 'f1', codigo: 'F1', nome: 'Fase 1 — Planejamento', aliases: ['fase 1', 'f1', 'planejamento', 'fase 1 - planejamento'] },
-        { id: 'f2', codigo: 'F2', nome: 'Fase 2 — Projeto do Produto', aliases: ['fase 2', 'f2', 'projeto do produto', 'produto', 'cad', 'dfmea'] },
-        { id: 'f3', codigo: 'F3', nome: 'Fase 3 — Projeto do Processo', aliases: ['fase 3', 'f3', 'projeto do processo', 'processo', 'ferramental', 'pfmea'] },
+        { id: 'f1', codigo: 'F1', nome: 'Fase 1, Planejamento', aliases: ['fase 1', 'f1', 'planejamento', 'fase 1 - planejamento'] },
+        { id: 'f2', codigo: 'F2', nome: 'Fase 2, Projeto do Produto', aliases: ['fase 2', 'f2', 'projeto do produto', 'produto', 'cad', 'dfmea'] },
+        { id: 'f3', codigo: 'F3', nome: 'Fase 3, Projeto do Processo', aliases: ['fase 3', 'f3', 'projeto do processo', 'processo', 'ferramental', 'pfmea'] },
         { id: 'tryout', codigo: 'TRY', nome: 'Tryout (T0 / T1 / T2)', aliases: ['tryout', 'try', 't0', 't1', 't2', 't3', 'tryout (t0 / t1 / t2)'] },
-        { id: 'f4', codigo: 'F4', nome: 'Fase 4 — Validação (PPAP)', aliases: ['fase 4', 'f4', 'validacao', 'validação', 'ppap', 'validacao (ppap)'] },
-        { id: 'f5', codigo: 'F5', nome: 'Fase 5 — SOP & Produção', aliases: ['fase 5', 'f5', 'sop', 'producao', 'produção', 'retroalimentacao'] }
+        { id: 'f4', codigo: 'F4', nome: 'Fase 4, Validação (PPAP)', aliases: ['fase 4', 'f4', 'validacao', 'validação', 'ppap', 'validacao (ppap)'] },
+        { id: 'f5', codigo: 'F5', nome: 'Fase 5, SOP & Produção', aliases: ['fase 5', 'f5', 'sop', 'producao', 'produção', 'retroalimentacao'] }
     ];
 
     const SETORES_PADRAO_APQP = [
@@ -112,9 +112,9 @@
         };
 
         const projetosMeta = {
-            'PROJETO ALFA': { descricao: 'Conjunto Suporte Painel Frontal — Componente Polimérico' },
-            'PROJETO BETA': { descricao: 'Sistema de Vedação Lateral — Perfil Elastômero' },
-            'PROJETO GAMA': { descricao: 'Módulo de Fixação Interna — Estampagem & Montagem' }
+            'PROJETO ALFA': { descricao: 'Conjunto Suporte Painel Frontal, Componente Polimérico' },
+            'PROJETO BETA': { descricao: 'Sistema de Vedação Lateral, Perfil Elastômero' },
+            'PROJETO GAMA': { descricao: 'Módulo de Fixação Interna, Estampagem & Montagem' }
         };
 
         const areas = {
@@ -304,7 +304,7 @@
                 progresso: 0,
                 status: 'milestone',
                 bloqueadaPor: 'T203',
-                texto: 'Marco: Liberação SOP — Run at Rate 300 pçs/turno',
+                texto: 'Marco: Liberação SOP, Run at Rate 300 pçs/turno',
                 responsavel: 'Ricardo Pereira',
                 responsavelId: 'p_dir_prod',
                 subtarefas: [],

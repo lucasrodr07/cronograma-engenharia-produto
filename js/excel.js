@@ -172,7 +172,7 @@
         const modelo = {
             settings: {
                 projetosAnos: { 'PROJETO EXEMPLO': [ano] },
-                projetosMeta: { 'PROJETO EXEMPLO': { descricao: 'Componente Genérico — Exemplo de Preenchimento' } },
+                projetosMeta: { 'PROJETO EXEMPLO': { descricao: 'Componente Genérico, Exemplo de Preenchimento' } },
                 areas: { 'PROJETO EXEMPLO': ['Engenharia de Produto', 'Ferramental', 'Tryout', 'Qualidade / PPAP'] }
             },
             pessoas: [
@@ -206,7 +206,7 @@
                     projeto: 'PROJETO EXEMPLO',
                     area: 'Tryout',
                     faseApqp: 'tryout',
-                    texto: 'Tryout T1 — Validação inicial em máquina',
+                    texto: 'Tryout T1, Validação inicial em máquina',
                     responsavel: 'Engenheiro Exemplo',
                     inicio: Dates.addDays(hoje, 12),
                     fim: Dates.addDays(hoje, 18),
@@ -721,9 +721,9 @@
                 const fase = Store.getFaseMeta(t.faseApqp);
                 return `<tr>
                     <td><b>${esc(t.projeto)}</b><br>${esc(t.area)}</td>
-                    <td>${fase ? esc(fase.codigo) : '—'}</td>
+                    <td>${fase ? esc(fase.codigo) : '-'}</td>
                     <td>${esc(t.texto)}</td>
-                    <td>${esc(t.responsavel || '—')}</td>
+                    <td>${esc(t.responsavel || '-')}</td>
                     <td>${Dates.formatBR(t.inicio, true)} a ${Dates.formatBR(t.fim, true)}${t.fimReal ? `<br>Real: ${Dates.formatBR(t.fimReal, true)}` : ''}</td>
                     <td>${t.progresso || 0}%</td>
                     <td>${Store.isAtrasada(t) ? 'Atrasada' : (t.progresso >= 100 ? 'Concluída' : statusParaLabel(t.status))}</td>
@@ -737,7 +737,7 @@
                     <div class="print-header-left">
                         <img src="logo.png" alt="Motherson">
                         <div>
-                            <h1>Cronograma Engenharia de Produto — APQP &amp; Tryout</h1>
+                            <h1>Cronograma Engenharia de Produto: APQP &amp; Tryout</h1>
                             <div>Ano base: ${esc(ano)} • Projeto: ${proj === 'ALL' ? 'Todos' : esc(proj)}</div>
                         </div>
                     </div>

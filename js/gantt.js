@@ -247,7 +247,7 @@
                     h += `<tr>`;
                     if (isFirstRowProj) {
                         h += `<td rowspan="${totalRowsProj}" class="col-proj col-proj-clickable" onclick="Gantt.toggleProjetoCollapse('${projArg}')">
-                            <div class="col-proj-sticky-text" title="${esc(proj)}${projMeta?.descricao ? ' — ' + esc(projMeta.descricao) : ''} (clique para recolher)">
+                            <div class="col-proj-sticky-text" title="${esc(proj)}${projMeta?.descricao ? '-' + esc(projMeta.descricao) : ''} (clique para recolher)">
                                 <span class="col-proj-name"><span class="proj-caret">▾</span>${esc(proj)}</span>
                                 <span class="col-proj-sub">${descCurta}</span>
                             </div>
@@ -507,7 +507,7 @@
         if (t.comentarios && t.comentarios.length > 0) {
             const ult = t.comentarios[t.comentarios.length - 1];
             const txt = ult.texto.length > 90 ? ult.texto.slice(0, 90) + '...' : ult.texto;
-            extra += `<div class="tt-divider" style="font-style:italic; color:#cbd5e1;">"${esc(txt)}" — ${esc(ult.autor)}</div>`;
+            extra += `<div class="tt-divider" style="font-style:italic; color:#cbd5e1;">"${esc(txt)}", ${esc(ult.autor)}</div>`;
         }
 
         let fimRealLine = '';

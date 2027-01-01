@@ -622,7 +622,7 @@
     function abrirModalPessoa(id = null) {
         const p = id ? Store.state.pessoas.find(x => x.id === id) : null;
         document.getElementById('pessoa-edit-id').value = p ? p.id : '';
-        document.getElementById('form-pessoa-titulo').textContent = p ? `Editar Colaborador — ${p.nome}` : 'Cadastrar Novo Colaborador';
+        document.getElementById('form-pessoa-titulo').textContent = p ? `Editar Colaborador, ${p.nome}` : 'Cadastrar Novo Colaborador';
 
         const noteEl = document.getElementById('pessoa-id-preserve-note');
         if (noteEl) {
@@ -654,7 +654,7 @@
             if (!cand.ativo && (!p || p.gestorId !== cand.id)) return;
             const opt = document.createElement('option');
             opt.value = cand.id;
-            opt.textContent = cand.ativo ? `${cand.nome}${cand.cargo ? ' — ' + cand.cargo : ''}` : `${cand.nome} (Inativo)`;
+            opt.textContent = cand.ativo ? `${cand.nome}${cand.cargo ? '-' + cand.cargo : ''}` : `${cand.nome} (Inativo)`;
             sel.appendChild(opt);
         });
         sel.value = p && p.gestorId ? p.gestorId : '';
@@ -764,7 +764,7 @@
         let hP = '';
         projs.forEach(p => {
             const anos = Store.state.settings.projetosAnos[p] || [];
-            const faixa = anos.length ? `${Math.min(...anos)}–${Math.max(...anos)}` : '-';
+            const faixa = anos.length ? `${Math.min(...anos)}-${Math.max(...anos)}` : '-';
             hP += `<div class="item-row">
                 <div><strong>${esc(p)}</strong> <span class="mono" style="font-size:10.5px; color:var(--ink-muted);">(${faixa})</span></div>
                 <div class="item-row-actions">
